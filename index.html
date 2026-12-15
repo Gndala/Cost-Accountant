@@ -1,0 +1,1656 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a2d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أقساط النهج">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>محاسب أقساط ثانوية نهج البلاغة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b2a2d; --ink2:#123a3e; --teal:#0f766e; --teal2:#0b5c56; --tealL:#dbf0ed;
+  --gold:#c08a2c; --goldL:#f8eed6; --bg:#eef2f1; --card:#ffffff; --line:#dbe4e2; --txt:#142f31; --mut:#5d7678;
+  --ok:#157a3d; --okL:#dcf4e4; --warn:#a85a07; --warnL:#fdebc8; --bad:#b4123c; --badL:#fde3ea; --wa:#118c52;
+  --r:12px; --sh:0 1px 2px rgba(11,42,45,.06),0 8px 22px rgba(11,42,45,.06);
+  --fh:'Cairo','Segoe UI',Tahoma,sans-serif; --fb:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+@media (display-mode:standalone){body{overscroll-behavior-y:contain}}
+body{font:15px/1.65 var(--fb);color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--fh);margin:0;line-height:1.3}
+a{color:var(--teal2)}
+.num{font-family:var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* layout */
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;color:#d7e6e4;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-opacity='.07' d='M52 28L39.1 23.4L45 11L32.6 16.9L28 4L23.4 16.9L11 11L16.9 23.4L4 28L16.9 32.6L11 45L23.4 39.1L28 52L32.6 39.1L45 45L39.1 32.6Z'/%3E%3C/svg%3E"),
+   linear-gradient(180deg,var(--ink2),var(--ink))}
+.brand{display:flex;gap:12px;align-items:center;padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .lg{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold);display:grid;place-items:center;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.brand b{display:block;font:700 17px/1.25 var(--fh);color:#fff}
+.brand small{display:block;color:#9fc0bd;font-size:12.5px;margin-top:2px}
+#nav{padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+#nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;color:#cfe2df;text-decoration:none;font-weight:500;cursor:pointer;position:relative}
+#nav a:hover{background:rgba(255,255,255,.07)}
+#nav a.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+#nav a.on::before{content:"";position:absolute;right:-12px;top:10px;bottom:10px;width:4px;border-radius:4px 0 0 4px;background:var(--gold)}
+#nav svg{width:20px;height:20px;flex:none}
+#nav .cnt{margin-inline-start:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 8px;min-width:22px;text-align:center;font-family:var(--fh);font-weight:700}
+.sfoot{padding:14px 18px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#9fc0bd;line-height:1.7}
+.sfoot b{color:#fff;font-family:var(--fh)}
+.main{padding:calc(26px + env(safe-area-inset-top,0px)) clamp(16px,3vw,36px) 60px;min-width:0}
+.ph{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:26px;font-weight:800;color:var(--ink)}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:#b9c9c6;background:#f7faf9}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--teal2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.wa:hover{filter:brightness(.92)}
+.btn.bad{color:var(--bad);border-color:#f0c4cf}
+.btn.bad:hover{background:var(--badL)}
+.btn.sm{height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.ic{width:32px;padding:0;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;height:42px;padding:0 12px;border:1px solid #c9d6d3;border-radius:10px;background:#fff;outline:none}
+textarea{height:auto;min-height:110px;padding:10px 12px;line-height:1.7;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.fld.full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500}
+.hint{font-size:12.5px;color:var(--mut);margin-top:4px}
+
+/* cards & tables */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.cp{padding:18px 20px}
+.card h2{font-size:17px;font-weight:700;color:var(--ink)}
+.row{display:grid;gap:16px}
+.row>*{min-width:0}
+.r2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.r2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.r-pay{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{padding:18px 20px;border-radius:var(--r);background:#fff;border:1px solid var(--line);box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi span{display:block;color:var(--mut);font-weight:600;font-size:13.5px}
+.kpi strong{display:block;font:800 27px/1.3 var(--fh);margin-top:4px;color:var(--ink)}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi.dark{background:linear-gradient(135deg,var(--teal2),var(--ink2));border-color:transparent}
+.kpi.dark span,.kpi.dark small{color:#bfe0dc}.kpi.dark strong{color:#fff}
+.kpi.red strong{color:var(--bad)}
+.kpi.green strong{color:var(--ok)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools .fld{min-width:150px;flex:1}
+.tools .fld.grow{flex:2;min-width:220px}
+.sum{display:flex;gap:22px;flex-wrap:wrap;padding:12px 18px;background:var(--tealL);border-radius:10px;margin-bottom:12px;font-size:14px}
+.sum b{font-family:var(--fh);font-size:16px;color:var(--ink)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+.tw.flat{border:0;box-shadow:none;border-radius:0}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{position:sticky;top:0;background:#f3f7f6;color:var(--mut);font-weight:600;text-align:right;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+.tbl td{padding:11px 14px;border-bottom:1px solid #edf2f1;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#f8fbfa}
+.tbl .n{text-align:left}
+.tbl td.nm b{font-weight:600}
+.tbl td.nm small{display:block;color:var(--mut);font-size:12.5px}
+.tbl tfoot td{background:#f3f7f6;font-weight:700;border-top:2px solid var(--line)}
+.tbl .acts{flex-wrap:nowrap;gap:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-ok{background:var(--okL);color:var(--ok)}.b-late{background:var(--badL);color:var(--bad)}
+.b-act{background:var(--tealL);color:var(--teal2)}.b-new{background:#e8eef0;color:#40585b}
+.b-part{background:var(--warnL);color:var(--warn)}
+.bar{height:8px;border-radius:99px;background:#e1eae8;overflow:hidden;min-width:90px}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#34a89c)}
+.bar.gold>i{background:linear-gradient(90deg,var(--gold),#e2b559)}
+.pct{font:700 13px var(--fh);color:var(--teal2);min-width:42px;text-align:left}
+.empty{padding:46px 20px;text-align:center;color:var(--mut)}
+.empty h3{color:var(--ink);font-size:19px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 6px;text-align:right}
+.step{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fafcfc}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-family:var(--fh);margin-bottom:8px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #edf2f1}
+.li:last-child{border-bottom:0}
+.li small{display:block;color:var(--mut)}
+.pick{position:relative}
+.pick .res{position:absolute;inset-inline:0;top:46px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);max-height:280px;overflow:auto}
+.pick .res div{padding:9px 14px;cursor:pointer;border-bottom:1px solid #f0f4f3}
+.pick .res div:hover{background:var(--tealL)}
+.pick .res small{color:var(--mut);margin-inline-start:8px}
+.acct{padding:14px 16px;border-radius:12px;background:#f5f9f8;border:1px dashed #b7cecb;margin:14px 0}
+.acct .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px}
+.acct .g span{color:var(--mut)}
+.acct .g b{font-family:var(--fh)}
+.calc{padding:14px 16px;border-radius:12px;background:var(--goldL);border:1px solid #ecd9a8;margin-top:14px}
+.calc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.calc span{display:block;font-size:12.5px;color:#7a5a14}.calc b{font:700 17px var(--fh);color:var(--ink)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+.warnbox{padding:12px 16px;border-radius:10px;background:var(--warnL);color:#6d3a05;margin-bottom:14px}
+.okbox{padding:12px 16px;border-radius:10px;background:var(--okL);color:#0f5a2c;margin-bottom:14px}
+.sep{height:1px;background:var(--line);margin:18px 0}
+
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(940px,calc(100vw - 20px));max-width:none;box-shadow:0 30px 90px rgba(0,0,0,.35);color:var(--txt);background:#fff}
+dialog.w-sm{width:min(560px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(8,28,30,.58);backdrop-filter:blur(2px)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);background:#f6faf9;border-radius:18px 18px 0 0}
+.dh h2{font-size:19px;color:var(--ink)}
+.db{padding:20px 22px;max-height:calc(100vh - 220px);overflow:auto}
+.df{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:#f6faf9;border-radius:0 0 18px 18px}
+#toast{position:fixed;inset-inline:0;bottom:24px;display:flex;justify-content:center;pointer-events:none;z-index:99}
+#toast div{background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:.25s;max-width:90vw}
+#toast div.show{opacity:1;transform:none}
+#toast div.err{background:var(--bad)}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.r2,.r-pay,.r2e{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app{display:block}
+  .side{position:fixed;inset:auto 0 0 0;top:auto;height:auto;z-index:30;flex-direction:row;background:var(--ink)}
+  .brand,.sfoot{display:none}
+  #nav{flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;overflow-x:auto}
+  #nav a{flex:1;flex-direction:column;gap:2px;padding:8px 6px;font-size:11.5px;min-width:62px;text-align:center}
+  #nav a.on::before{display:none}
+  #nav .cnt{position:absolute;top:2px;left:10px;margin:0}
+  .main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .ph h1{font-size:22px}
+}
+@media (max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}.acct .g{grid-template-columns:1fr}.sum{gap:8px 16px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="lg"><svg width="26" height="26" viewBox="0 0 56 56" fill="currentColor"><path d="M52 28L39.1 23.4L45 11L32.6 16.9L28 4L23.4 16.9L11 11L16.9 23.4L4 28L16.9 32.6L11 45L23.4 39.1L28 52L32.6 39.1L45 45L39.1 32.6Z"/></svg></div>
+      <div><b id="brandName">ثانوية نهج البلاغة</b><small>الأهلية للبنين · محاسب الأقساط</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sfoot" id="sfoot"></div>
+  </aside>
+  <main class="main">
+    <div class="ph"><div><h1 id="pt"></h1><p id="ps"></p></div><div class="acts" id="pa"></div></div>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast"><div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   محاسب أقساط ثانوية نهج البلاغة الأهلية للبنين
+   ملف واحد · قاعدة بيانات IndexedDB داخل المتصفح · بدون خادم
+   ===================================================================== */
+
+/* ---------- ثوابت ---------- */
+const STAGE_DEFS = [
+  {key:'m1', name:'الأول المتوسط'}, {key:'m2', name:'الثاني المتوسط'}, {key:'m3', name:'الثالث المتوسط'},
+  {key:'p4', name:'الرابع الإعدادي'}, {key:'p5', name:'الخامس الإعدادي'}, {key:'p6', name:'السادس الإعدادي'}
+];
+const WA_LATE = `السلام عليكم ورحمة الله وبركاته
+ولي أمر الطالب ({الطالب}) - {المرحلة} / شعبة {الشعبة}
+
+نود تذكيركم بوجود مبلغ متأخر قدره ({المتأخر}) {العملة} من أقساط الطالب، وقد حلّ موعد تسديده بتاريخ {الموعد}.
+إجمالي المتبقي على الطالب: {المتبقي} {العملة}.
+
+نرجو التفضل بالتسديد في أقرب وقت ممكن، شاكرين تعاونكم.
+{المدرسة}`;
+const WA_RECEIPT = `{المدرسة}
+وصل استلام رقم ({رقم_الوصل}) بتاريخ {التاريخ}
+
+استلمنا من ولي أمر الطالب: {الطالب}
+المرحلة: {المرحلة} / شعبة {الشعبة}
+المبلغ المستلم: {المبلغ} {العملة}
+
+إجمالي المسدد: {المسدد} {العملة}
+المتبقي: {المتبقي} {العملة}
+شكراً لكم.`;
+
+/* ---------- أدوات عامة ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toLatin = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0);
+const num = v => { const n = parseFloat(toLatin(v).replace(/[,،٬\s]/g, '')); return isNaN(n) ? 0 : n; };
+const fmt = n => Math.round(+n || 0).toLocaleString('en-US');
+const M = n => `<span class="num">${fmt(n)}</span>`;
+const normAr = s => toLatin(s).replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase();
+const z2 = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate());
+const today = () => iso(new Date());
+const fmtDate = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+function addMonths(s, n) {
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1 + n, 1);
+  const last = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+  dt.setDate(Math.min(d, last));
+  return iso(dt);
+}
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+const nextId = arr => { const m = arr.reduce((a, x) => Math.max(a, x.id || 0), 0) + 1; return window.firebase ? Math.max(m, Date.now()) : m; };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const ICONS = {
+  dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+  late: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  report: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  down: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+  print: '<path d="M7 9V3h10v6M6 17H4v-7h16v7h-2M7 14h10v7H7z"/>',
+  wa: '<path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.7z"/><path d="M9.2 8.8c.2 2.6 2.4 5 5.9 6l1.1-1.3-1.9-1-1 .8c-.9-.4-1.8-1.3-2.2-2.2l.8-1-1-1.9z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  xls: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12l4 5M13 12l-4 5"/>',
+  pdf: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M8.5 17v-4h1.6a1.2 1.2 0 0 1 0 2.4H8.5M13 17v-4h1a2 2 0 0 1 0 4z"/>',
+  db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'
+};
+const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+function toast(msg, err) {
+  const w = $('#toast div'); w.textContent = msg; w.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => w.className = '', err ? 4200 : 2600);
+}
+
+/* ---------- كتابة المبلغ بالحروف ---------- */
+function tafqeet(n) {
+  n = Math.floor(Math.abs(+n || 0)); if (n === 0) return 'صفر';
+  const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+  const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  const hund = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة'];
+  const b1000 = x => {
+    const p = [], h = Math.floor(x / 100), r = x % 100;
+    if (h) p.push(hund[h]);
+    if (r) { if (r < 20) p.push(ones[r]); else { const u = r % 10, t = Math.floor(r / 10); p.push(u ? ones[u] + ' و' + tens[t] : tens[t]); } }
+    return p.join(' و');
+  };
+  const sc = [['', ''], ['ألف', 'آلاف'], ['مليون', 'ملايين'], ['مليار', 'مليارات']];
+  const du = ['', 'ألفان', 'مليونان', 'ملياران'];
+  const parts = []; let i = 0;
+  while (n > 0 && i < 4) {
+    const g = n % 1000; n = Math.floor(n / 1000);
+    if (g) {
+      let w;
+      if (i === 0) w = b1000(g);
+      else if (g === 1) w = sc[i][0];
+      else if (g === 2) w = du[i];
+      else if (g <= 10) w = b1000(g) + ' ' + sc[i][1];
+      else w = b1000(g) + ' ' + sc[i][0];
+      parts.unshift(w);
+    }
+    i++;
+  }
+  return parts.join(' و');
+}
+
+/* ---------- قاعدة البيانات (IndexedDB مع بديل localStorage) ---------- */
+let db = null, dbMode = 'idb';
+const mem = {students: [], payments: [], settings: []};
+const keyOf = s => s === 'settings' ? 'key' : 'id';
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+function lsGet(s) { try { const v = localStorage.getItem('nahj_' + s); return v ? JSON.parse(v) : mem[s]; } catch (e) { return mem[s]; } }
+function lsSet(s, a) { mem[s] = a; try { localStorage.setItem('nahj_' + s, JSON.stringify(a)); } catch (e) { dbMode = 'mem'; } }
+function openDB() {
+  return new Promise(res => {
+    if (!window.indexedDB) { dbMode = 'ls'; return res(); }
+    let r;
+    try { r = indexedDB.open('nahj_fees_db', 1); } catch (e) { dbMode = 'ls'; return res(); }
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('students')) d.createObjectStore('students', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('payments')) d.createObjectStore('payments', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', {keyPath: 'key'});
+    };
+    r.onsuccess = () => { db = r.result; res(); };
+    r.onerror = () => { dbMode = 'ls'; res(); };
+    r.onblocked = () => { dbMode = 'ls'; res(); };
+  });
+}
+const dbAll = async s => db ? reqP(db.transaction(s).objectStore(s).getAll()) : lsGet(s).slice();
+const dbGet = async (s, k) => db ? reqP(db.transaction(s).objectStore(s).get(k)) : lsGet(s).find(x => x[keyOf(s)] === k);
+async function localPut(s, v) {
+  if (db) return reqP(db.transaction(s, 'readwrite').objectStore(s).put(v));
+  const a = lsGet(s), k = keyOf(s), i = a.findIndex(x => x[k] === v[k]);
+  if (i >= 0) a[i] = v; else a.push(v);
+  lsSet(s, a);
+}
+function localBulk(s, arr) {
+  if (db) return new Promise((res, rej) => {
+    const t = db.transaction(s, 'readwrite'), st = t.objectStore(s);
+    arr.forEach(v => st.put(v)); t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+  const a = lsGet(s), k = keyOf(s), idx = new Map(a.map((x, i) => [x[k], i]));
+  arr.forEach(v => { if (idx.has(v[k])) a[idx.get(v[k])] = v; else { idx.set(v[k], a.length); a.push(v); } });
+  lsSet(s, a); return Promise.resolve();
+}
+async function localDel(s, k) {
+  if (db) return reqP(db.transaction(s, 'readwrite').objectStore(s).delete(k));
+  lsSet(s, lsGet(s).filter(x => x[keyOf(s)] !== k));
+}
+async function localClear(s) { if (db) return reqP(db.transaction(s, 'readwrite').objectStore(s).clear()); lsSet(s, []); }
+
+/* ---------- الحالة والإعدادات ---------- */
+const S = {
+  cfg: null, students: [], payments: [], payBy: new Map(), sMap: new Map(), calc: new Map(),
+  view: 'dash',
+  f: {
+    st: {q: '', stage: '', section: '', status: ''},
+    pay: {q: '', from: '', to: ''},
+    late: {stage: '', section: '', days: 0},
+    rep: {stage: '', section: '', disc: true, sub: false, group: true}
+  }
+};
+function defaultCfg() {
+  const t = new Date();
+  const y = t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1;
+  return {
+    key: 'cfg', school: 'ثانوية نهج البلاغة الأهلية للبنين', year: y + '-' + (y + 1), currency: 'دينار', cc: '964',
+    round: 250, defInst: 8, defFirstDue: iso(new Date(t.getFullYear(), t.getMonth() + 1, 1)),
+    stages: STAGE_DEFS.map(s => ({key: s.key, name: s.name, fee: 0, sub: 0, sections: ['أ', 'ب', 'ج']})),
+    waLate: WA_LATE, waReceipt: WA_RECEIPT, receiptNo: 1
+  };
+}
+const stageOf = k => S.cfg.stages.find(s => s.key === k);
+const stageName = k => (stageOf(k) || {name: k || '—'}).name;
+const secsOf = k => (stageOf(k) || {sections: []}).sections;
+
+async function loadAll() {
+  S.students = await dbAll('students');
+  S.payments = await dbAll('payments');
+  const c = await dbGet('settings', 'cfg');
+  const d = defaultCfg();
+  S.cfg = Object.assign(d, c || {});
+  S.cfg.stages = STAGE_DEFS.map(def => Object.assign({key: def.key, name: def.name, fee: 0, sub: 0, sections: ['أ', 'ب', 'ج']}, (S.cfg.stages || []).find(x => x.key === def.key) || {}));
+  reindex();
+}
+function reindex() {
+  S.payBy = new Map();
+  S.payments.forEach(p => { if (!S.payBy.has(p.studentId)) S.payBy.set(p.studentId, []); S.payBy.get(p.studentId).push(p); });
+  S.payBy.forEach(a => a.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.id - y.id));
+  S.sMap = new Map(S.students.map(s => [s.id, s]));
+  S.calc = new Map(S.students.map(s => [s.id, calcStudent(s)]));
+}
+const saveCfg = () => dbPut('settings', S.cfg);
+const C = id => S.calc.get(id);
+
+/* ---------- محرك الحساب ----------
+   الإجمالي = (القسط الأساسي − التخفيض) + الاشتراك
+   الباقي بعد المقدم يُقسَّم على عدد الأقساط الشهرية بدءاً من تاريخ أول قسط
+   المبالغ المسددة تُوزَّع بالترتيب: المقدم أولاً ثم الأقساط تباعاً */
+function calcStudent(st) {
+  const pays = S.payBy.get(st.id) || [];
+  const paid = pays.reduce((a, p) => a + (+p.amount || 0), 0);
+  const base = +st.baseFee || 0, disc = Math.min(+st.discount || 0, base);
+  const net = base - disc, sub = +st.subscription || 0, total = net + sub;
+  const down = Math.min(+st.downPayment || 0, total), rem = total - down;
+  const n = Math.max(1, +st.installments || 1);
+  const step = Math.max(1, +S.cfg.round || 1);
+  const sched = [];
+  if (down > 0) sched.push({label: 'المقدم', due: st.regDate || today(), amount: down});
+  if (rem > 0) {
+    let acc = 0;
+    for (let i = 0; i < n; i++) {
+      const a = i === n - 1 ? rem - acc : Math.floor(rem / n / step) * step;
+      acc += a;
+      sched.push({label: 'القسط ' + (i + 1), due: addMonths(st.firstDue || today(), i), amount: a});
+    }
+  }
+  const t = today();
+  let left = paid, overdue = 0, firstLate = null, nextDue = null, lateCount = 0;
+  sched.forEach(e => {
+    e.covered = Math.min(e.amount, left); left -= e.covered; e.rest = e.amount - e.covered;
+    e.status = e.rest <= 0 ? 'paid' : (e.due < t ? 'late' : (e.covered > 0 ? 'part' : 'wait'));
+    if (e.rest > 0 && e.due < t) { overdue += e.rest; lateCount++; if (!firstLate) firstLate = e.due; }
+    if (e.rest > 0 && !nextDue) nextDue = e;
+  });
+  const remaining = Math.max(0, total - paid);
+  const c = {
+    base, disc, net, sub, total, down, rem, paid, remaining, credit: Math.max(0, paid - total), sched, overdue, lateCount,
+    lateDays: firstLate ? daysBetween(firstLate, t) : 0, firstLate, nextDue,
+    lastPay: pays.length ? pays[pays.length - 1].date : '', pct: total > 0 ? Math.min(100, paid / total * 100) : 0
+  };
+  c.status = c.total <= 0 ? 'none' : c.remaining <= 0 ? 'paid' : c.overdue > 0 ? 'late' : c.paid > 0 ? 'act' : 'new';
+  return c;
+}
+const ST_LABEL = {paid: ['مسدد', 'b-ok'], late: ['متأخر', 'b-late'], act: ['منتظم', 'b-act'], new: ['لم يسدد بعد', 'b-new'], none: ['بلا مبلغ', 'b-new']};
+const badge = st => `<span class="badge ${ST_LABEL[st][1]}">${ST_LABEL[st][0]}</span>`;
+
+/* ---------- واتساب ---------- */
+function normPhone(p) {
+  let d = toLatin(p || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = S.cfg.cc + d.slice(1);
+  else if (d.length === 10 && d[0] === '7') d = S.cfg.cc + d;
+  return d;
+}
+const fillTpl = (t, m) => String(t).replace(/\{([^}]+)\}/g, (x, k) => m[k] !== undefined ? m[k] : x);
+function waOpen(phone, msg) {
+  const n = normPhone(phone);
+  if (!n) toast('لا يوجد رقم هاتف لولي الأمر، اختر جهة الاتصال من واتساب', true);
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+function stVars(st, extra) {
+  const c = C(st.id);
+  return Object.assign({
+    'الطالب': st.name, 'المرحلة': stageName(st.stage), 'الشعبة': st.section || '—', 'العملة': S.cfg.currency,
+    'المدرسة': S.cfg.school, 'المتأخر': fmt(c.overdue), 'المتبقي': fmt(c.remaining), 'المسدد': fmt(c.paid),
+    'الموعد': fmtDate(c.firstLate || (c.nextDue && c.nextDue.due)), 'التاريخ': fmtDate(today())
+  }, extra || {});
+}
+const lateMsg = st => fillTpl(S.cfg.waLate, stVars(st));
+const receiptMsg = (st, p) => fillTpl(S.cfg.waReceipt, stVars(st, {'المبلغ': fmt(p.amount), 'رقم_الوصل': p.receipt, 'التاريخ': fmtDate(p.date)}));
+
+/* ---------- نوافذ الحوار ---------- */
+const dlg = $('#dlg');
+function openDlg(title, body, foot, cls) {
+  dlg.className = cls || '';
+  dlg.innerHTML = `<div class="dh"><h2>${title}</h2><button class="btn sm ic" data-act="close" aria-label="إغلاق">${ico('x')}</button></div><div class="db">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
+  if (!dlg.open) dlg.showModal();
+}
+const closeDlg = () => { if (dlg.open) dlg.close(); };
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+
+/* ---------- التفاعلات العامة ---------- */
+const ACT = {};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const f = ACT[t.dataset.act];
+  if (f) f(t, e);
+});
+ACT.close = closeDlg;
+document.addEventListener('focusout', e => {
+  const t = e.target;
+  if (t && t.matches && t.matches('input[data-money]') && t.value.trim() !== '') t.value = fmt(num(t.value));
+});
+
+/* =====================================================================
+   الشاشات
+   ===================================================================== */
+const VIEWS = {};
+const REFRESH = {};
+const stageIdx = k => STAGE_DEFS.findIndex(x => x.key === k);
+const cmpStudent = (a, b) => stageIdx(a.stage) - stageIdx(b.stage) || String(a.section || '').localeCompare(String(b.section || ''), 'ar') || a.name.localeCompare(b.name, 'ar');
+const stageOptions = (sel, all) => (all !== undefined ? `<option value="">${all}</option>` : '') + S.cfg.stages.map(s => `<option value="${s.key}"${s.key === sel ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
+function sectionList(stage) {
+  const set = new Set();
+  (stage ? secsOf(stage) : S.cfg.stages.flatMap(s => s.sections)).forEach(x => x && set.add(x));
+  S.students.forEach(s => { if ((!stage || s.stage === stage) && s.section) set.add(s.section); });
+  return [...set].sort((a, b) => a.localeCompare(b, 'ar'));
+}
+const sectionOptions = (stage, sel, all) => (all !== undefined ? `<option value="">${all}</option>` : '') + sectionList(stage).map(x => `<option value="${esc(x)}"${x === sel ? ' selected' : ''}>شعبة ${esc(x)}</option>`).join('');
+
+function filterStudents(o) {
+  const q = normAr(o.q || '');
+  return S.students.filter(s => {
+    if (o.stage && s.stage !== o.stage) return false;
+    if (o.section && s.section !== o.section) return false;
+    if (q && !(normAr(s.name).includes(q) || normAr(s.guardian || '').includes(q) || toLatin(s.phone || '').includes(q))) return false;
+    if (o.status) {
+      const c = C(s.id);
+      if (o.status === 'rem') { if (c.remaining <= 0) return false; }
+      else if (c.status !== o.status) return false;
+    }
+    return true;
+  }).sort(cmpStudent);
+}
+const sumOf = list => list.reduce((a, s) => {
+  const c = C(s.id);
+  a.n++; a.total += c.total; a.paid += c.paid; a.remaining += c.remaining; a.overdue += c.overdue; a.disc += c.disc; a.sub += c.sub;
+  return a;
+}, {n: 0, total: 0, paid: 0, remaining: 0, overdue: 0, disc: 0, sub: 0});
+
+/* ---------- لوحة المعلومات ---------- */
+VIEWS.dash = {
+  title: 'لوحة المعلومات',
+  sub: () => `${S.cfg.school} · العام الدراسي ${S.cfg.year}`,
+  acts: () => `<button class="btn" data-act="import">${ico('up')} استيراد من Excel</button><button class="btn pri" data-act="newStudent">${ico('plus')} إضافة طالب</button>`,
+  render() {
+    if (!S.students.length) return onboarding();
+    const t = sumOf(S.students), td = today();
+    const todaySum = S.payments.filter(p => p.date === td).reduce((a, p) => a + p.amount, 0);
+    const lateList = S.students.filter(s => C(s.id).overdue > 0).sort((a, b) => C(b.id).overdue - C(a.id).overdue);
+    const pct = t.total ? t.paid / t.total * 100 : 0;
+    const stageRows = S.cfg.stages.map(st => {
+      const l = S.students.filter(s => s.stage === st.key), x = sumOf(l), p = x.total ? x.paid / x.total * 100 : 0;
+      return `<tr><td style="white-space:nowrap"><b>${esc(st.name)}</b></td><td class="n num">${x.n}</td><td class="n">${M(x.total)}</td><td class="n">${M(x.paid)}</td><td class="n">${M(x.remaining)}</td>
+        <td style="min-width:150px"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1;min-width:50px"><i style="width:${p.toFixed(1)}%"></i></div><span class="pct">${Math.round(p)}%</span></div></td></tr>`;
+    }).join('');
+    const recent = [...S.payments].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id).slice(0, 7).map(p => {
+      const s = S.sMap.get(p.studentId);
+      return `<div class="li"><div><b>${esc(s ? s.name : 'طالب محذوف')}</b><small>${fmtDate(p.date)} · وصل ${p.receipt || '—'}</small></div><b class="num" style="color:var(--ok)">${fmt(p.amount)}</b></div>`;
+    }).join('') || '<div class="empty" style="padding:18px">لا توجد تسديدات بعد</div>';
+    const lateRows = lateList.slice(0, 6).map(s => {
+      const c = C(s.id);
+      return `<div class="li"><div><b>${esc(s.name)}</b><small>${esc(stageName(s.stage))} · ${c.lateDays} يوماً</small></div>
+        <div style="display:flex;align-items:center;gap:8px"><b class="num" style="color:var(--bad)">${fmt(c.overdue)}</b><button class="btn wa sm ic" title="تذكير واتساب" data-act="waLate" data-id="${s.id}">${ico('wa')}</button></div></div>`;
+    }).join('') || '<div class="okbox" style="margin:8px 0 0">لا يوجد متأخرون في التسديد</div>';
+    return `
+      <div class="kpis">
+        <div class="kpi"><span>إجمالي المستحق</span><strong class="num">${fmt(t.total)}</strong><small>${t.n} طالب${t.disc ? ' · تخفيضات ' + fmt(t.disc) : ''}</small></div>
+        <div class="kpi green"><span>المحصَّل</span><strong class="num">${fmt(t.paid)}</strong><small>${Math.round(pct)}% من المستحق · اليوم ${fmt(todaySum)}</small></div>
+        <div class="kpi dark"><span>المتبقي</span><strong class="num">${fmt(t.remaining)}</strong><small>بالـ${esc(S.cfg.currency)} العراقي</small></div>
+        <div class="kpi red"><span>المتأخر عن موعده</span><strong class="num">${fmt(t.overdue)}</strong><small>${lateList.length} طالب متأخر</small></div>
+      </div>
+      <div class="row r2">
+        <div class="card cp"><h2>التحصيل حسب المرحلة</h2>
+          <div class="tw flat" style="margin-top:10px"><table class="tbl"><thead><tr><th>المرحلة</th><th class="n">الطلاب</th><th class="n">المستحق</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>نسبة التحصيل</th></tr></thead><tbody>${stageRows}</tbody></table></div>
+        </div>
+        <div class="row">
+          <div class="card cp"><h2>أبرز المتأخرين</h2><div class="list" style="margin-top:6px">${lateRows}</div>${lateList.length > 6 ? `<button class="btn sm" style="margin-top:10px" data-act="nav" data-v="late">عرض كل المتأخرين (${lateList.length})</button>` : ''}</div>
+          <div class="card cp"><h2>آخر التسديدات</h2><div class="list" style="margin-top:6px">${recent}</div></div>
+        </div>
+      </div>`;
+  }
+};
+function onboarding() {
+  return `<div class="card empty"><h3>أهلاً بك في محاسب الأقساط</h3>
+    <p>ثلاث خطوات للبدء. بياناتك تُحفظ في قاعدة بيانات داخل هذا المتصفح على جهازك.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><strong>حدّد مبلغ كل مرحلة</strong><p class="hint">من الأول المتوسط حتى السادس الإعدادي، مع الاشتراك والشعب.</p></div>
+      <div class="step"><b>2</b><strong>أضف الطلاب</strong><p class="hint">استورد الأسماء من ملف Excel لكل الصفوف والشعب، أو أضف طالباً يدوياً.</p></div>
+      <div class="step"><b>3</b><strong>سجّل التسديد وتابع المتأخرين</strong><p class="hint">أرسل تذكيراً أو وصلاً لولي الأمر عبر واتساب بضغطة واحدة.</p></div>
+    </div>
+    <div class="acts" style="justify-content:center;margin-top:20px">
+      <button class="btn pri" data-act="nav" data-v="set">${ico('gear')} إعدادات المراحل</button>
+      <button class="btn" data-act="import">${ico('up')} استيراد من Excel</button>
+      <button class="btn" data-act="newStudent">${ico('plus')} إضافة طالب</button>
+      <button class="btn" data-act="demo">تحميل بيانات تجريبية</button>
+    </div></div>`;
+}
+
+/* ---------- الطلاب ---------- */
+VIEWS.students = {
+  title: 'الطلاب',
+  sub: () => `${S.students.length} طالب مسجل في ${S.cfg.stages.filter(s => S.students.some(x => x.stage === s.key)).length} مراحل`,
+  acts: () => `<button class="btn" data-act="import">${ico('up')} استيراد من Excel</button><button class="btn pri" data-act="newStudent">${ico('plus')} إضافة طالب</button>`,
+  render() {
+    const f = S.f.st;
+    return `<div class="tools">
+      <div class="fld grow"><label>بحث</label><input type="search" data-f="st.q" value="${esc(f.q)}" placeholder="اسم الطالب أو ولي الأمر أو الهاتف"></div>
+      <div class="fld"><label>المرحلة</label><select data-f="st.stage">${stageOptions(f.stage, 'كل المراحل')}</select></div>
+      <div class="fld"><label>الشعبة</label><select data-f="st.section">${sectionOptions(f.stage, f.section, 'كل الشعب')}</select></div>
+      <div class="fld"><label>الحالة</label><select data-f="st.status">
+        ${[['', 'الكل'], ['rem', 'عليهم متبقٍ'], ['late', 'متأخرون'], ['paid', 'مسددون'], ['new', 'لم يسددوا بعد']].map(o => `<option value="${o[0]}"${f.status === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    </div><div id="stTable">${stTable()}</div>`;
+  }
+};
+function stTable() {
+  const list = filterStudents(S.f.st), t = sumOf(list);
+  if (!list.length) return `<div class="card empty"><h3>${S.students.length ? 'لا توجد نتائج مطابقة' : 'لم تُضف أي طالب بعد'}</h3><p>${S.students.length ? 'غيّر البحث أو الفلاتر.' : 'ابدأ بإضافة طالب أو استيراد الأسماء من Excel.'}</p></div>`;
+  const rows = list.map((s, i) => {
+    const c = C(s.id), late = c.nextDue && c.nextDue.due < today();
+    return `<tr><td class="num">${i + 1}</td>
+      <td class="nm"><b>${esc(s.name)}</b>${s.guardian ? `<small>ولي الأمر: ${esc(s.guardian)}</small>` : ''}</td>
+      <td class="nm" style="white-space:nowrap">${esc(stageName(s.stage))}<small>شعبة ${esc(s.section || '—')}</small></td>
+      <td class="n nm">${M(c.total)}${c.disc ? `<small title="${esc(s.discountReason || '')}">تخفيض ${fmt(c.disc)}</small>` : ''}</td>
+      <td class="n">${M(c.paid)}</td><td class="n"><b>${M(c.remaining)}</b></td>
+      <td class="nm">${c.nextDue ? `<span class="num" style="${late ? 'color:var(--bad);font-weight:700' : ''}">${fmtDate(c.nextDue.due)}</span><small>${fmt(c.nextDue.rest)}</small>` : '—'}</td>
+      <td>${badge(c.status)}</td>
+      <td><div class="acts"><button class="btn sm ic" title="تسديد" data-act="pay" data-id="${s.id}">${ico('cash')}</button><button class="btn sm ic" title="كشف الحساب" data-act="stmt" data-id="${s.id}">${ico('eye')}</button><button class="btn sm ic" title="تعديل" data-act="edit" data-id="${s.id}">${ico('edit')}</button><button class="btn sm ic bad" title="حذف" data-act="del" data-id="${s.id}">${ico('trash')}</button></div></td></tr>`;
+  }).join('');
+  return `<div class="sum"><span>عدد الطلاب <b>${t.n}</b></span><span>المستحق <b>${fmt(t.total)}</b></span><span>المسدد <b>${fmt(t.paid)}</b></span><span>المتبقي <b>${fmt(t.remaining)}</b></span></div>
+    <div class="tw"><table class="tbl"><thead><tr><th>ت</th><th>الطالب</th><th>المرحلة</th><th class="n">الإجمالي</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>الموعد القادم</th><th>الحالة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+REFRESH.students = () => { const e = $('#stTable'); if (e) e.innerHTML = stTable(); };
+
+/* ---------- نموذج الطالب ---------- */
+const WHYS = ['أخ للطالب', 'ابن موظف في المدرسة', 'طالب متفوق', 'يتيم', 'حالة خاصة', 'اتفاق مع الإدارة'];
+function studentForm(id) {
+  const s = id ? S.sMap.get(id) : null, isNew = !s;
+  const dflt = S.cfg.stages[0];
+  const v = s || {name: '', stage: dflt.key, section: '', guardian: '', phone: '', regDate: today(), baseFee: dflt.fee, discount: 0, discountReason: '', subscription: dflt.sub, downPayment: 0, installments: S.cfg.defInst, firstDue: S.cfg.defFirstDue};
+  const mny = n => n ? fmt(n) : '';
+  openDlg(isNew ? 'إضافة طالب' : 'تعديل بيانات الطالب', `
+    <div class="fg" id="sfForm" data-id="${s ? s.id : ''}">
+      <div class="fld full"><label for="sf_name">اسم الطالب الرباعي *</label><input id="sf_name" value="${esc(v.name)}" autocomplete="off"></div>
+      <div class="fld"><label for="sf_stage">المرحلة *</label><select id="sf_stage">${stageOptions(v.stage)}</select></div>
+      <div class="fld"><label for="sf_section">الشعبة</label><input id="sf_section" list="sf_secs" value="${esc(v.section)}"><datalist id="sf_secs">${sectionList(v.stage).map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="fld"><label for="sf_reg">تاريخ التسجيل</label><input type="date" id="sf_reg" value="${v.regDate}"></div>
+      <div class="fld"><label for="sf_guard">اسم ولي الأمر</label><input id="sf_guard" value="${esc(v.guardian)}"></div>
+      <div class="fld"><label for="sf_phone">هاتف ولي الأمر (واتساب)</label><input id="sf_phone" inputmode="tel" value="${esc(v.phone)}" placeholder="07xxxxxxxxx"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="fg" id="sfMoney">
+      <div class="fld"><label for="sf_base">القسط الأساسي للمرحلة</label><input id="sf_base" data-money inputmode="numeric" value="${mny(v.baseFee)}"></div>
+      <div class="fld"><label for="sf_disc">مبلغ التخفيض</label><input id="sf_disc" data-money inputmode="numeric" value="${mny(v.discount)}" placeholder="0"></div>
+      <div class="fld"><label for="sf_why">سبب التخفيض</label><input id="sf_why" list="sf_whys" value="${esc(v.discountReason)}" placeholder="مطلوب عند وجود تخفيض"><datalist id="sf_whys">${WHYS.map(x => `<option value="${x}">`).join('')}</datalist></div>
+      <div class="fld"><label for="sf_sub">مبلغ الاشتراك</label><input id="sf_sub" data-money inputmode="numeric" value="${mny(v.subscription)}"></div>
+      <div class="fld"><label for="sf_down">المقدم</label><input id="sf_down" data-money inputmode="numeric" value="${mny(v.downPayment)}" placeholder="0"></div>
+      <div class="fld"><label for="sf_n">عدد الأقساط الشهرية</label><input type="number" id="sf_n" min="1" max="36" value="${v.installments}"></div>
+      <div class="fld"><label for="sf_first">تاريخ تسديد أول قسط</label><input type="date" id="sf_first" value="${v.firstDue}"><div class="hint">تُستحق بقية الأقساط في نفس اليوم من كل شهر</div></div>
+      ${isNew ? `<div class="fld" style="align-self:end"><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="sf_recv" checked> تم استلام المقدم الآن (يُسجَّل في التسديدات)</label></div>` : ''}
+    </div>
+    <div class="calc" id="sf_calc"></div>`,
+    `<button class="btn pri" data-act="saveStudent">${ico('check')} حفظ</button><button class="btn" data-act="close">إلغاء</button>`);
+  sfCalc();
+  setTimeout(() => $('#sf_name') && $('#sf_name').focus(), 50);
+}
+function sfRead() {
+  const g = id => { const e = $('#' + id); return e ? e.value : ''; };
+  return {
+    name: g('sf_name').trim(), stage: g('sf_stage'), section: g('sf_section').trim(), regDate: g('sf_reg') || today(), guardian: g('sf_guard').trim(), phone: g('sf_phone').trim(),
+    baseFee: num(g('sf_base')), discount: num(g('sf_disc')), discountReason: g('sf_why').trim(), subscription: num(g('sf_sub')), downPayment: num(g('sf_down')),
+    installments: Math.max(1, Math.round(num(g('sf_n')) || 1)), firstDue: g('sf_first') || S.cfg.defFirstDue
+  };
+}
+function sfCalc() {
+  const el = $('#sf_calc'); if (!el) return;
+  const idv = $('#sfForm') && $('#sfForm').dataset.id;
+  const x = sfRead(), tmp = Object.assign({id: -1}, x);
+  const old = S.payBy.get(-1); if (idv) S.payBy.set(-1, S.payBy.get(+idv) || []); else S.payBy.delete(-1);
+  const c = calcStudent(tmp);
+  if (old) S.payBy.set(-1, old); else S.payBy.delete(-1);
+  const per = c.sched.filter(e => e.label !== 'المقدم');
+  el.innerHTML = `<div class="g">
+    <div><span>القسط بعد التخفيض</span><b class="num">${fmt(c.net)}</b></div>
+    <div><span>الإجمالي مع الاشتراك</span><b class="num">${fmt(c.total)}</b></div>
+    <div><span>المقدم</span><b class="num">${fmt(c.down)}</b></div>
+    <div><span>الباقي بعد المقدم</span><b class="num">${fmt(c.rem)}</b></div>
+    <div><span>القسط الشهري</span><b class="num">${per.length ? fmt(per[0].amount) : '—'}</b></div>
+    <div><span>آخر موعد تسديد</span><b class="num">${per.length ? fmtDate(per[per.length - 1].due) : '—'}</b></div></div>
+    ${c.paid ? `<div class="hint" style="margin-top:8px">المسدد حتى الآن: ${fmt(c.paid)} · المتبقي: ${fmt(c.remaining)}</div>` : ''}`;
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.closest && t.closest('#sfForm,#sfMoney')) {
+    if (t.id === 'sf_stage' && !$('#sfForm').dataset.id) {
+      const st = stageOf(t.value);
+      $('#sf_base').value = st.fee ? fmt(st.fee) : ''; $('#sf_sub').value = st.sub ? fmt(st.sub) : '';
+      $('#sf_secs').innerHTML = sectionList(t.value).map(x => `<option value="${esc(x)}">`).join('');
+    }
+    sfCalc();
+  }
+});
+ACT.newStudent = () => studentForm();
+ACT.edit = t => studentForm(+t.dataset.id);
+ACT.saveStudent = async () => {
+  const idv = $('#sfForm').dataset.id, x = sfRead();
+  if (!x.name) return toast('اكتب اسم الطالب', true);
+  if (x.discount > x.baseFee) return toast('مبلغ التخفيض أكبر من القسط الأساسي', true);
+  if (x.discount > 0 && !x.discountReason) return toast('اكتب سبب التخفيض', true);
+  if (x.downPayment > (x.baseFee - x.discount) + x.subscription) return toast('المقدم أكبر من الإجمالي', true);
+  let s;
+  if (idv) { s = S.sMap.get(+idv); Object.assign(s, x); }
+  else { s = Object.assign({id: nextId(S.students), createdAt: today(), remindedAt: ''}, x); S.students.push(s); }
+  await dbPut('students', s);
+  if (!idv && x.downPayment > 0 && $('#sf_recv') && $('#sf_recv').checked) {
+    const p = {id: nextId(S.payments), studentId: s.id, amount: x.downPayment, date: x.regDate, note: 'المقدم', receipt: S.cfg.receiptNo++};
+    S.payments.push(p); await dbPut('payments', p);
+  }
+  const st = stageOf(x.stage);
+  if (x.section && !st.sections.includes(x.section)) { st.sections.push(x.section); }
+  await saveCfg();
+  reindex(); closeDlg(); render(); toast(idv ? 'تم تحديث بيانات الطالب' : 'تمت إضافة الطالب');
+};
+ACT.del = async t => {
+  const s = S.sMap.get(+t.dataset.id);
+  if (!s || !confirm(`حذف الطالب "${s.name}" وجميع تسديداته؟ لا يمكن التراجع.`)) return;
+  for (const p of (S.payBy.get(s.id) || [])) await dbDel('payments', p.id);
+  S.payments = S.payments.filter(p => p.studentId !== s.id);
+  await dbDel('students', s.id); S.students = S.students.filter(x => x.id !== s.id);
+  reindex(); closeDlg(); render(); toast('تم حذف الطالب');
+};
+
+/* ---------- كشف حساب الطالب ---------- */
+const SCH_BADGE = {paid: ['مسدد', 'b-ok'], late: ['متأخر', 'b-late'], part: ['جزئي', 'b-part'], wait: ['بانتظار الموعد', 'b-new']};
+function showStatement(id) {
+  const s = S.sMap.get(id); if (!s) return;
+  const c = C(id), pays = S.payBy.get(id) || [];
+  const sch = c.sched.map(e => `<tr><td>${e.label}</td><td class="num">${fmtDate(e.due)}</td><td class="n">${M(e.amount)}</td><td class="n">${M(e.covered)}</td><td class="n">${M(e.rest)}</td><td><span class="badge ${SCH_BADGE[e.status][1]}">${SCH_BADGE[e.status][0]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">لا توجد أقساط</td></tr>';
+  const pr = pays.map(p => `<tr><td class="num">${p.receipt || '—'}</td><td class="num">${fmtDate(p.date)}</td><td class="n">${M(p.amount)}</td><td>${esc(p.note || '')}</td>
+    <td><div class="acts"><button class="btn sm ic" title="طباعة الوصل" data-act="printReceipt" data-id="${p.id}">${ico('print')}</button><button class="btn sm ic wa" title="وصل واتساب" data-act="waReceipt" data-id="${p.id}">${ico('wa')}</button><button class="btn sm ic bad" title="حذف التسديد" data-act="delPay" data-id="${p.id}">${ico('trash')}</button></div></td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا توجد تسديدات</td></tr>';
+  openDlg(`كشف حساب: ${esc(s.name)}`, `
+    <div class="acct"><div class="g">
+      <div><span>المرحلة / الشعبة: </span><b>${esc(stageName(s.stage))} / ${esc(s.section || '—')}</b></div>
+      <div><span>ولي الأمر: </span><b>${esc(s.guardian || '—')}</b> ${s.phone ? `<span class="num" dir="ltr">${esc(s.phone)}</span>` : ''}</div>
+      <div><span>القسط الأساسي: </span><b class="num">${fmt(c.base)}</b></div>
+      <div><span>التخفيض: </span><b class="num">${fmt(c.disc)}</b> ${c.disc ? `<span>(${esc(s.discountReason || '')})</span>` : ''}</div>
+      <div><span>الاشتراك: </span><b class="num">${fmt(c.sub)}</b></div>
+      <div><span>الإجمالي المستحق: </span><b class="num">${fmt(c.total)}</b></div>
+      <div><span>المسدد: </span><b class="num" style="color:var(--ok)">${fmt(c.paid)}</b></div>
+      <div><span>المتبقي: </span><b class="num" style="color:var(--bad)">${fmt(c.remaining)}</b> ${badge(c.status)}</div></div></div>
+    <h2 style="margin:16px 0 8px;font-size:16px">جدول الأقساط</h2>
+    <div class="tw"><table class="tbl"><thead><tr><th>البند</th><th>الموعد</th><th class="n">المبلغ</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>الحالة</th></tr></thead><tbody>${sch}</tbody></table></div>
+    <h2 style="margin:18px 0 8px;font-size:16px">سجل التسديدات</h2>
+    <div class="tw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th class="n">المبلغ</th><th>ملاحظة</th><th></th></tr></thead><tbody>${pr}</tbody></table></div>`,
+    `<button class="btn pri" data-act="pay" data-id="${id}">${ico('cash')} تسديد</button>
+     <button class="btn" data-act="printStmt" data-id="${id}">${ico('print')} طباعة الكشف</button>
+     ${c.overdue > 0 ? `<button class="btn wa" data-act="waLate" data-id="${id}">${ico('wa')} تذكير ولي الأمر</button>` : ''}
+     <button class="btn" data-act="edit" data-id="${id}">${ico('edit')} تعديل</button><button class="btn" data-act="close">إغلاق</button>`);
+}
+ACT.stmt = t => showStatement(+t.dataset.id);
+ACT.nav = t => go(t.dataset.v);
+
+/* ---------- التسديد ---------- */
+VIEWS.pay = {
+  title: 'التسديد',
+  sub: () => 'تسجيل دفعة وإصدار وصل استلام للطالب',
+  acts: () => '',
+  render() {
+    const f = S.f.pay;
+    return `<div class="row r-pay">
+      <div class="card cp"><h2>تسجيل دفعة جديدة</h2>
+        <div class="fld pick" style="margin-top:14px"><label for="pay_q">الطالب</label>
+          <input id="pay_q" placeholder="ابحث بالاسم أو الهاتف…" autocomplete="off"><div class="res" id="pay_res" hidden></div></div>
+        <div id="payAcct"><p class="hint" style="margin:14px 0">اختر طالباً لعرض حسابه.</p></div>
+        <div class="fg">
+          <div class="fld"><label for="pay_amount">مبلغ التسديد</label><input id="pay_amount" data-money inputmode="numeric" placeholder="0"></div>
+          <div class="fld"><label for="pay_date">تاريخ التسديد</label><input type="date" id="pay_date" value="${today()}"></div>
+          <div class="fld full"><label for="pay_note">ملاحظة (اختياري)</label><input id="pay_note" placeholder="مثال: القسط الثالث"></div>
+        </div>
+        <button class="btn pri" style="margin-top:16px;width:100%;justify-content:center;height:46px" data-act="savePay">${ico('check')} حفظ التسديد وإصدار الوصل</button>
+      </div>
+      <div><div class="tools">
+        <div class="fld grow"><label>بحث في السجل</label><input type="search" data-f="pay.q" value="${esc(f.q)}" placeholder="اسم الطالب"></div>
+        <div class="fld"><label>من تاريخ</label><input type="date" data-f="pay.from" value="${f.from}"></div>
+        <div class="fld"><label>إلى تاريخ</label><input type="date" data-f="pay.to" value="${f.to}"></div></div>
+        <div id="payLog">${payLog()}</div></div></div>`;
+  },
+  after() { if (S.payTarget && S.sMap.has(S.payTarget)) pickStudentById(S.payTarget); }
+};
+function payLog() {
+  const f = S.f.pay, q = normAr(f.q || '');
+  const list = S.payments.filter(p => {
+    const s = S.sMap.get(p.studentId);
+    if (f.from && p.date < f.from) return false;
+    if (f.to && p.date > f.to) return false;
+    if (q && !(s && normAr(s.name).includes(q))) return false;
+    return true;
+  }).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id);
+  if (!list.length) return '<div class="card empty"><h3>لا توجد تسديدات</h3><p>ستظهر هنا الدفعات المسجلة.</p></div>';
+  const tot = list.reduce((a, p) => a + p.amount, 0);
+  const rows = list.slice(0, 300).map(p => {
+    const s = S.sMap.get(p.studentId);
+    return `<tr><td class="num">${p.receipt || '—'}</td><td class="num">${fmtDate(p.date)}</td>
+      <td class="nm"><b>${esc(s ? s.name : 'طالب محذوف')}</b><small>${s ? esc(stageName(s.stage)) + ' · شعبة ' + esc(s.section || '—') : ''}</small></td>
+      <td class="n"><b>${M(p.amount)}</b></td><td>${esc(p.note || '')}</td>
+      <td><div class="acts"><button class="btn sm ic" title="طباعة الوصل" data-act="printReceipt" data-id="${p.id}">${ico('print')}</button><button class="btn sm ic wa" title="وصل واتساب" data-act="waReceipt" data-id="${p.id}">${ico('wa')}</button><button class="btn sm ic bad" title="حذف" data-act="delPay" data-id="${p.id}">${ico('trash')}</button></div></td></tr>`;
+  }).join('');
+  return `<div class="sum"><span>عدد الدفعات <b>${list.length}</b></span><span>المجموع <b>${fmt(tot)}</b> ${esc(S.cfg.currency)}</span></div>
+    <div class="tw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>الطالب</th><th class="n">المبلغ</th><th>ملاحظة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${list.length > 300 ? '<p class="hint">يعرض أحدث 300 دفعة، استخدم الفلاتر لتضييق السجل.</p>' : ''}`;
+}
+REFRESH.pay = () => { const e = $('#payLog'); if (e) e.innerHTML = payLog(); };
+function payQ() {
+  const q = normAr($('#pay_q').value), res = $('#pay_res');
+  if (!q) { res.hidden = true; return; }
+  const list = S.students.filter(s => normAr(s.name).includes(q) || normAr(s.guardian || '').includes(q) || toLatin(s.phone || '').includes(q)).sort(cmpStudent).slice(0, 8);
+  res.innerHTML = list.length ? list.map(s => `<div data-act="pickStudent" data-id="${s.id}">${esc(s.name)}<small>${esc(stageName(s.stage))} · ${esc(s.section || '—')} · متبقي ${fmt(C(s.id).remaining)}</small></div>`).join('') : '<div style="cursor:default;color:var(--mut)">لا يوجد طالب بهذا الاسم</div>';
+  res.hidden = false;
+}
+function pickStudentById(id) {
+  const s = S.sMap.get(id); if (!s) return;
+  S.payTarget = id; const c = C(id);
+  $('#pay_q').value = s.name; $('#pay_res').hidden = true;
+  const def = c.overdue > 0 ? c.overdue : (c.nextDue ? c.nextDue.rest : c.remaining);
+  $('#pay_amount').value = def > 0 ? fmt(def) : '';
+  $('#payAcct').innerHTML = `<div class="acct"><div class="g">
+    <div><span>المرحلة: </span><b>${esc(stageName(s.stage))} / ${esc(s.section || '—')}</b></div><div><span>الحالة: </span>${badge(c.status)}</div>
+    <div><span>الإجمالي: </span><b class="num">${fmt(c.total)}</b></div><div><span>المسدد: </span><b class="num" style="color:var(--ok)">${fmt(c.paid)}</b></div>
+    <div><span>المتبقي: </span><b class="num" style="color:var(--bad)">${fmt(c.remaining)}</b></div><div><span>المتأخر: </span><b class="num">${fmt(c.overdue)}</b></div>
+    <div style="grid-column:1/-1"><span>القسط القادم: </span><b>${c.nextDue ? `${c.nextDue.label} · ${fmtDate(c.nextDue.due)} · ${fmt(c.nextDue.rest)}` : 'لا يوجد'}</b></div></div></div>`;
+}
+ACT.pickStudent = t => pickStudentById(+t.dataset.id);
+ACT.pay = t => { S.payTarget = +t.dataset.id; closeDlg(); go('pay'); };
+document.addEventListener('click', e => { const r = $('#pay_res'); if (r && !e.target.closest('.pick')) r.hidden = true; });
+ACT.savePay = async () => {
+  const id = S.payTarget, s = S.sMap.get(id);
+  if (!s || $('#pay_q').value.trim() !== s.name) return toast('اختر الطالب من القائمة أولاً', true);
+  const amt = num($('#pay_amount').value);
+  if (amt <= 0) return toast('اكتب مبلغ التسديد', true);
+  const c = C(id);
+  if (amt > c.remaining && !confirm(`المبلغ (${fmt(amt)}) أكبر من المتبقي على الطالب (${fmt(c.remaining)}). هل تريد المتابعة؟`)) return;
+  const p = {id: nextId(S.payments), studentId: id, amount: amt, date: $('#pay_date').value || today(), note: $('#pay_note').value.trim(), receipt: S.cfg.receiptNo++};
+  S.payments.push(p); await dbPut('payments', p); await saveCfg(); reindex();
+  S.payTarget = null; render();
+  const c2 = C(id);
+  openDlg('تم تسجيل التسديد', `<div class="okbox"><b>وصل رقم ${p.receipt}</b> · استلمنا <b class="num">${fmt(p.amount)}</b> ${esc(S.cfg.currency)} من ولي أمر الطالب <b>${esc(s.name)}</b>.</div>
+    <div class="acct"><div class="g"><div><span>إجمالي المسدد: </span><b class="num">${fmt(c2.paid)}</b></div><div><span>المتبقي: </span><b class="num">${fmt(c2.remaining)}</b></div></div></div>`,
+    `<button class="btn pri" data-act="printReceipt" data-id="${p.id}">${ico('print')} طباعة الوصل</button><button class="btn wa" data-act="waReceipt" data-id="${p.id}">${ico('wa')} إرسال الوصل واتساب</button><button class="btn" data-act="close">إغلاق</button>`, 'w-sm');
+};
+ACT.delPay = async t => {
+  const p = S.payments.find(x => x.id === +t.dataset.id); if (!p) return;
+  if (!confirm(`حذف التسديد رقم ${p.receipt || ''} بمبلغ ${fmt(p.amount)}؟`)) return;
+  await dbDel('payments', p.id); S.payments = S.payments.filter(x => x.id !== p.id); reindex();
+  const sid = p.studentId, open = dlg.open && /كشف حساب/.test(dlg.innerHTML); render();
+  if (open) showStatement(sid);
+  toast('تم حذف التسديد');
+};
+ACT.waReceipt = t => { const p = S.payments.find(x => x.id === +t.dataset.id), s = p && S.sMap.get(p.studentId); if (s) waOpen(s.phone, receiptMsg(s, p)); };
+
+/* ---------- المتأخرون ---------- */
+function lateList() {
+  const f = S.f.late;
+  return S.students.filter(s => {
+    const c = C(s.id);
+    return c.overdue > 0 && (!f.stage || s.stage === f.stage) && (!f.section || s.section === f.section) && c.lateDays >= (f.days || 0);
+  }).sort((a, b) => C(b.id).lateDays - C(a.id).lateDays || C(b.id).overdue - C(a.id).overdue);
+}
+VIEWS.late = {
+  title: 'المتأخرون في التسديد',
+  sub: () => 'طلاب حلّ موعد قسطهم ولم يسددوه كاملاً',
+  acts: () => `<button class="btn" data-act="lateXls">${ico('xls')} Excel</button><button class="btn" data-act="latePrint">${ico('print')} طباعة</button><button class="btn wa" data-act="queue">${ico('wa')} تذكير الجميع تباعاً</button>`,
+  render() {
+    const f = S.f.late;
+    return `<div class="tools">
+      <div class="fld"><label>المرحلة</label><select data-f="late.stage">${stageOptions(f.stage, 'كل المراحل')}</select></div>
+      <div class="fld"><label>الشعبة</label><select data-f="late.section">${sectionOptions(f.stage, f.section, 'كل الشعب')}</select></div>
+      <div class="fld"><label>مدة التأخير</label><select data-f="late.days">${[[0, 'كل المتأخرين'], [7, 'أكثر من 7 أيام'], [15, 'أكثر من 15 يوماً'], [30, 'أكثر من 30 يوماً'], [60, 'أكثر من 60 يوماً']].map(o => `<option value="${o[0]}"${f.days === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    </div><div id="lateTable">${lateTable()}</div>`;
+  }
+};
+function lateTable() {
+  const list = lateList();
+  if (!list.length) return '<div class="card empty"><h3>لا يوجد متأخرون</h3><p>جميع الطلاب منتظمون في التسديد ضمن هذا الفلتر.</p></div>';
+  const tot = list.reduce((a, s) => a + C(s.id).overdue, 0);
+  const rows = list.map((s, i) => {
+    const c = C(s.id);
+    return `<tr><td class="num">${i + 1}</td><td class="nm"><b>${esc(s.name)}</b><small>${esc(s.guardian ? 'ولي الأمر: ' + s.guardian : '')}</small></td>
+      <td class="nm">${esc(stageName(s.stage))}<small>شعبة ${esc(s.section || '—')}</small></td>
+      <td class="num" dir="ltr" style="text-align:right">${esc(s.phone || '—')}</td>
+      <td class="n num">${c.lateCount}</td><td class="n"><b style="color:var(--bad)">${M(c.overdue)}</b></td>
+      <td class="n"><span class="badge b-late">${c.lateDays} يوماً</span></td><td class="n">${M(c.remaining)}</td>
+      <td>${s.remindedAt ? `<span class="badge b-act">ذُكّر ${fmtDate(s.remindedAt)}</span>` : '<span class="hint">لم يُذكَّر</span>'}</td>
+      <td><div class="acts"><button class="btn wa sm" data-act="waLate" data-id="${s.id}">${ico('wa')} تذكير</button>${s.phone ? `<a class="btn sm ic" title="اتصال" href="tel:${esc(normPhone(s.phone) ? '+' + normPhone(s.phone) : s.phone)}">${ico('phone')}</a>` : ''}<button class="btn sm ic" title="تسديد" data-act="pay" data-id="${s.id}">${ico('cash')}</button><button class="btn sm ic" title="كشف الحساب" data-act="stmt" data-id="${s.id}">${ico('eye')}</button></div></td></tr>`;
+  }).join('');
+  return `<div class="sum"><span>عدد المتأخرين <b>${list.length}</b></span><span>إجمالي المتأخر <b>${fmt(tot)}</b> ${esc(S.cfg.currency)}</span></div>
+    <div class="tw"><table class="tbl"><thead><tr><th>ت</th><th>الطالب</th><th>المرحلة</th><th>هاتف ولي الأمر</th><th class="n">أقساط</th><th class="n">المبلغ المتأخر</th><th class="n">التأخير</th><th class="n">المتبقي الكلي</th><th>التذكير</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+REFRESH.late = () => { const e = $('#lateTable'); if (e) e.innerHTML = lateTable(); };
+ACT.waLate = async t => {
+  const s = S.sMap.get(+t.dataset.id); if (!s) return;
+  waOpen(s.phone, lateMsg(s));
+  s.remindedAt = today(); await dbPut('students', s);
+  if (S.view === 'late') REFRESH.late();
+};
+const QUEUE = {list: [], i: 0};
+ACT.queue = () => {
+  QUEUE.list = lateList().map(s => s.id); QUEUE.i = 0;
+  if (!QUEUE.list.length) return toast('لا يوجد متأخرون لتذكيرهم', true);
+  queueStep();
+};
+function queueStep() {
+  if (QUEUE.i >= QUEUE.list.length) { closeDlg(); toast('انتهت قائمة التذكير'); if (S.view === 'late') REFRESH.late(); return; }
+  const s = S.sMap.get(QUEUE.list[QUEUE.i]), n = QUEUE.list.length;
+  openDlg(`تذكير ${QUEUE.i + 1} من ${n}`, `
+    <div class="bar gold" style="margin-bottom:14px"><i style="width:${(QUEUE.i / n * 100).toFixed(0)}%"></i></div>
+    <p><b>${esc(s.name)}</b> · ${esc(stageName(s.stage))} · شعبة ${esc(s.section || '—')}<br><span class="hint">ولي الأمر: ${esc(s.guardian || '—')} · ${esc(s.phone || 'لا يوجد رقم')}</span></p>
+    <div class="acct" style="white-space:pre-wrap;line-height:1.9">${esc(lateMsg(s))}</div>
+    <p class="hint">يفتح الزر أدناه واتساب برسالة جاهزة، اضغط إرسال هناك ثم عد إلى هنا للتالي.</p>`,
+    `<button class="btn wa" data-act="queueSend">${ico('wa')} فتح واتساب وإرسال</button><button class="btn" data-act="queueSkip">تخطي</button><button class="btn" data-act="close">إيقاف</button>`, 'w-sm');
+}
+ACT.queueSend = async () => {
+  const s = S.sMap.get(QUEUE.list[QUEUE.i]);
+  waOpen(s.phone, lateMsg(s)); s.remindedAt = today(); await dbPut('students', s);
+  QUEUE.i++; queueStep();
+};
+ACT.queueSkip = () => { QUEUE.i++; queueStep(); };
+
+/* ---------- التقارير ---------- */
+function repCols(grouped) {
+  const f = S.f.rep, cols = [{k: 'i', h: 'ت'}, {k: 'name', h: 'اسم الطالب'}];
+  if (!grouped) cols.push({k: 'stage', h: 'المرحلة'});
+  cols.push({k: 'section', h: 'الشعبة'});
+  if (f.sub) cols.push({k: 'sub', h: 'الاشتراك', n: 1});
+  if (f.disc) cols.push({k: 'disc', h: 'التخفيض', n: 1});
+  cols.push({k: 'total', h: 'المبلغ الكلي', n: 1}, {k: 'paid', h: 'المسدد', n: 1}, {k: 'remaining', h: 'المتبقي', n: 1});
+  return cols;
+}
+function repCell(k, s, c, i) {
+  switch (k) {
+    case 'i': return i + 1; case 'name': return s.name; case 'stage': return stageName(s.stage); case 'section': return s.section || '—';
+    case 'sub': return c.sub; case 'disc': return c.disc; case 'total': return c.total; case 'paid': return c.paid; case 'remaining': return c.remaining;
+  } return '';
+}
+function reportData() {
+  const f = S.f.rep;
+  const list = filterStudents({stage: f.stage, section: f.section});
+  let groups;
+  if (f.stage || !f.group) {
+    const title = f.stage ? stageName(f.stage) + (f.section ? ' - شعبة ' + f.section : '') : 'كل المراحل' + (f.section ? ' - شعبة ' + f.section : '');
+    groups = list.length ? [{title, rows: list}] : [];
+  } else {
+    groups = S.cfg.stages.map(st => ({title: st.name, rows: list.filter(s => s.stage === st.key)})).filter(g => g.rows.length);
+  }
+  const grouped = !!f.stage || (f.group && groups.length > 0);
+  const cols = repCols(grouped);
+  groups.forEach(g => { g.tot = sumOf(g.rows); });
+  return {groups, cols, grouped, all: sumOf(list), scope: f.stage ? stageName(f.stage) + (f.section ? ' - شعبة ' + f.section : '') : (f.section ? 'كل المراحل - شعبة ' + f.section : 'كل المراحل')};
+}
+function repTotalCell(k, t) {
+  return ({sub: t.sub, disc: t.disc, total: t.total, paid: t.paid, remaining: t.remaining})[k];
+}
+VIEWS.rep = {
+  title: 'التقارير',
+  sub: () => 'أسماء الطلاب مع المبلغ الكلي والمسدد والمتبقي، حسب المرحلة أو الكل',
+  acts: () => `<button class="btn" data-act="repPrint">${ico('print')} طباعة</button><button class="btn" data-act="repPdf">${ico('pdf')} PDF</button><button class="btn pri" data-act="repXls">${ico('xls')} تنزيل Excel</button>`,
+  render() {
+    const f = S.f.rep;
+    return `<div class="tools">
+      <div class="fld"><label>المرحلة</label><select data-f="rep.stage">${stageOptions(f.stage, 'كل المراحل')}</select></div>
+      <div class="fld"><label>الشعبة</label><select data-f="rep.section">${sectionOptions(f.stage, f.section, 'كل الشعب')}</select></div>
+      <label class="chk"><input type="checkbox" data-f="rep.group"${f.group ? ' checked' : ''}> فصل كل مرحلة بجدول</label>
+      <label class="chk"><input type="checkbox" data-f="rep.disc"${f.disc ? ' checked' : ''}> عمود التخفيض</label>
+      <label class="chk"><input type="checkbox" data-f="rep.sub"${f.sub ? ' checked' : ''}> عمود الاشتراك</label>
+    </div><div id="repPrev">${repPreview()}</div>`;
+  }
+};
+function repPreview() {
+  const d = reportData();
+  if (!d.groups.length) return '<div class="card empty"><h3>لا توجد بيانات</h3><p>أضف طلاباً أو غيّر الفلاتر.</p></div>';
+  const head = d.cols.map(c => `<th${c.n ? ' class="n"' : ''}>${c.h}</th>`).join('');
+  const body = d.groups.map(g => {
+    const rows = g.rows.map((s, i) => { const c = C(s.id); return '<tr>' + d.cols.map(col => { const v = repCell(col.k, s, c, i); return col.n ? `<td class="n">${M(v)}</td>` : `<td>${esc(v)}</td>`; }).join('') + '</tr>'; }).join('');
+    const foot = '<tr>' + d.cols.map((col, j) => j === 0 ? `<td colspan="${d.cols.findIndex(x => x.n)}">المجموع (${g.tot.n} طالب)</td>` : (j < d.cols.findIndex(x => x.n) ? '' : `<td class="n">${M(repTotalCell(col.k, g.tot))}</td>`)).join('') + '</tr>';
+    return `<h2 style="margin:18px 0 8px;font-size:17px">${esc(g.title)}</h2><div class="tw"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  }).join('');
+  return `<div class="sum"><span>عدد الطلاب <b>${d.all.n}</b></span><span>الكلي <b>${fmt(d.all.total)}</b></span><span>المسدد <b>${fmt(d.all.paid)}</b></span><span>المتبقي <b>${fmt(d.all.remaining)}</b></span></div>${body}`;
+}
+REFRESH.rep = () => { const e = $('#repPrev'); if (e) e.innerHTML = repPreview(); };
+
+/* ---------- الإعدادات ---------- */
+VIEWS.set = {
+  title: 'الإعدادات',
+  sub: () => 'مبالغ المراحل، الأقساط الافتراضية، رسائل واتساب، والنسخ الاحتياطي',
+  acts: () => `<button class="btn pri" data-act="saveSettings">${ico('check')} حفظ الإعدادات</button>`,
+  render() {
+    const c = S.cfg;
+    const stageRows = c.stages.map(s => `<tr><td><b>${esc(s.name)}</b></td>
+      <td><input id="st_fee_${s.key}" data-money inputmode="numeric" value="${s.fee ? fmt(s.fee) : ''}" placeholder="0"></td>
+      <td><input id="st_sub_${s.key}" data-money inputmode="numeric" value="${s.sub ? fmt(s.sub) : ''}" placeholder="0"></td>
+      <td><input id="st_sec_${s.key}" value="${esc(s.sections.join('، '))}" placeholder="أ، ب، ج"></td></tr>`).join('');
+    const modeTxt = {idb: 'قاعدة بيانات IndexedDB محلية على هذا الجهاز', ls: 'تخزين المتصفح (localStorage)', mem: 'ذاكرة مؤقتة، لن تُحفظ البيانات بعد إغلاق الصفحة'}[dbMode];
+    return `<div class="card cp"><h2>بيانات المدرسة</h2><div class="fg" style="margin-top:12px">
+        <div class="fld full"><label for="set_school">اسم المدرسة (يظهر في الطباعة والرسائل)</label><input id="set_school" value="${esc(c.school)}"></div>
+        <div class="fld"><label for="set_year">العام الدراسي</label><input id="set_year" value="${esc(c.year)}"></div>
+        <div class="fld"><label for="set_cur">العملة</label><input id="set_cur" value="${esc(c.currency)}"></div>
+        <div class="fld"><label for="set_cc">رمز الدولة لواتساب</label><input id="set_cc" inputmode="numeric" value="${esc(c.cc)}"><div class="hint">العراق 964. يُحوَّل رقم 07xx تلقائياً.</div></div></div></div>
+      <div class="card cp" style="margin-top:16px"><h2>مبلغ كل مرحلة</h2><p class="hint">القسط الأساسي ثابت لكل مرحلة، ويُضاف إليه الاشتراك. أضف الشعب مفصولة بفاصلة.</p>
+        <div class="tw flat"><table class="tbl"><thead><tr><th>المرحلة</th><th>القسط الأساسي</th><th>الاشتراك الافتراضي</th><th>الشعب</th></tr></thead><tbody>${stageRows}</tbody></table></div></div>
+      <div class="card cp" style="margin-top:16px"><h2>القيم الافتراضية للطالب الجديد</h2><div class="fg" style="margin-top:12px">
+        <div class="fld"><label for="set_inst">عدد الأقساط الشهرية</label><input type="number" id="set_inst" min="1" max="36" value="${c.defInst}"></div>
+        <div class="fld"><label for="set_first">تاريخ أول قسط</label><input type="date" id="set_first" value="${c.defFirstDue}"></div>
+        <div class="fld"><label for="set_round">تقريب القسط الشهري إلى أقرب</label><input id="set_round" data-money inputmode="numeric" value="${fmt(c.round)}"><div class="hint">آخر قسط يستوعب الفرق.</div></div></div></div>
+      <div class="card cp" style="margin-top:16px"><h2>رسائل واتساب</h2><p class="hint">المتغيرات: {الطالب} {المرحلة} {الشعبة} {المتأخر} {المتبقي} {المسدد} {الموعد} {العملة} {المدرسة}، وللوصل أيضاً {المبلغ} {رقم_الوصل} {التاريخ}.</p>
+        <div class="fg" style="margin-top:10px"><div class="fld full"><label for="set_walate">رسالة تذكير المتأخرين</label><textarea id="set_walate">${esc(c.waLate)}</textarea></div>
+        <div class="fld full"><label for="set_wareceipt">رسالة وصل التسديد</label><textarea id="set_wareceipt">${esc(c.waReceipt)}</textarea></div></div>
+        <button class="btn sm" style="margin-top:8px" data-act="resetTpl">استرجاع الرسائل الافتراضية</button></div>
+      ${installCard()}
+      ${cloudCard()}
+      <div class="card cp" style="margin-top:16px"><h2>قاعدة البيانات والنسخ الاحتياطي</h2>
+        <p class="hint">التخزين الحالي: ${modeTxt}. خذ نسخة احتياطية بين فترة وأخرى، فمسح بيانات المتصفح يحذف القاعدة.</p>
+        <div class="acts" style="margin-top:12px"><button class="btn" data-act="backup">${ico('down')} نسخة احتياطية (JSON)</button><button class="btn" data-act="restore">${ico('up')} استعادة نسخة</button>
+          <button class="btn" data-act="demo">بيانات تجريبية</button><button class="btn bad" data-act="wipe">${ico('trash')} مسح الطلاب والتسديدات</button></div>
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden></div>`;
+  }
+};
+ACT.resetTpl = () => { $('#set_walate').value = WA_LATE; $('#set_wareceipt').value = WA_RECEIPT; };
+ACT.saveSettings = async () => {
+  const c = S.cfg, g = id => $('#' + id).value;
+  c.school = g('set_school').trim() || c.school; c.year = g('set_year').trim(); c.currency = g('set_cur').trim() || 'دينار';
+  c.cc = toLatin(g('set_cc')).replace(/\D/g, '') || '964';
+  c.defInst = Math.max(1, Math.round(num(g('set_inst')) || 1)); c.defFirstDue = g('set_first') || c.defFirstDue; c.round = Math.max(1, num(g('set_round')) || 1);
+  c.waLate = g('set_walate'); c.waReceipt = g('set_wareceipt');
+  const changed = [];
+  c.stages.forEach(s => {
+    const fee = num(g('st_fee_' + s.key)), sub = num(g('st_sub_' + s.key));
+    const secs = g('st_sec_' + s.key).split(/[,،]/).map(x => x.trim()).filter(Boolean);
+    if (fee !== s.fee) changed.push({key: s.key, old: s.fee, fee});
+    s.fee = fee; s.sub = sub; s.sections = [...new Set(secs)];
+  });
+  for (const ch of changed) {
+    const aff = S.students.filter(x => x.stage === ch.key && (+x.baseFee || 0) === ch.old && ch.old !== ch.fee);
+    if (aff.length && confirm(`تغيّر قسط "${stageName(ch.key)}" من ${fmt(ch.old)} إلى ${fmt(ch.fee)}.\nهل تحدّث القسط الأساسي لـ ${aff.length} طالب في هذه المرحلة؟`)) {
+      aff.forEach(x => x.baseFee = ch.fee); await dbBulk('students', aff);
+    }
+  }
+  await saveCfg(); reindex(); render(); toast('تم حفظ الإعدادات');
+};
+
+/* ---------- التنقل ---------- */
+const NAV = [['dash', 'لوحة المعلومات', 'dash'], ['students', 'الطلاب', 'users'], ['pay', 'التسديد', 'cash'], ['late', 'المتأخرون', 'late'], ['rep', 'التقارير', 'report'], ['set', 'الإعدادات', 'gear']];
+function renderNav() {
+  const late = S.students.filter(s => C(s.id).overdue > 0).length;
+  $('#nav').innerHTML = NAV.map(n => `<a data-act="nav" data-v="${n[0]}" class="${S.view === n[0] ? 'on' : ''}">${ico(n[2])}<span>${n[1]}</span>${n[0] === 'late' && late ? `<span class="cnt">${late}</span>` : ''}</a>`).join('');
+  $('#brandName').textContent = S.cfg.school.replace(/\s*(الأهلية)?\s*للبنين\s*$/, '').trim() || S.cfg.school;
+  const lbl = {idb: 'قاعدة بيانات محلية', ls: 'تخزين المتصفح', mem: '⚠ ذاكرة مؤقتة'}[dbMode];
+  $('#sfoot').innerHTML = `العام الدراسي <b>${esc(S.cfg.year)}</b><br>${S.students.length} طالب · ${S.payments.length} تسديد<br>${lbl}${cloudLbl()}`;
+}
+function render() {
+  const V = VIEWS[S.view];
+  $('#pt').textContent = V.title; $('#ps').textContent = V.sub(); $('#pa').innerHTML = V.acts() + installBtn();
+  $('#view').innerHTML = V.render(); if (V.after) V.after();
+  renderNav(); document.title = V.title + ' · ' + S.cfg.school;
+}
+function go(v) { S.view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); window.scrollTo(0, 0); }
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) { S.view = v; render(); } });
+
+/* ---------- مستمعات الإدخال العامة ---------- */
+function setF(path, v) {
+  const p = path.split('.'); let o = S.f;
+  for (let i = 0; i < p.length - 1; i++) o = o[p[i]];
+  const k = p[p.length - 1]; o[k] = k === 'days' ? (+v || 0) : v;
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'pay_q') { S.payTarget = null; payQ(); return; }
+  const p = t.dataset && t.dataset.f; if (!p) return;
+  setF(p, t.type === 'checkbox' ? t.checked : t.value);
+  if (/\.stage$/.test(p)) { S.f[p.split('.')[0]].section = ''; render(); return; }
+  const r = REFRESH[S.view]; if (r) r();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'restoreFile' && t.files[0]) restoreBackup(t.files[0]);
+  if (t.id === 'impFile' && t.files[0]) importRead(t.files[0]);
+});
+
+/* =====================================================================
+   المزامنة السحابية (Firebase Auth + Firestore)
+   قاعدة البيانات المحلية تبقى تعمل دائماً، والسحابة طبقة مزامنة فوقها
+   ===================================================================== */
+const FB_CFG = {
+  apiKey: "AIzaSyDUrtLX9iL7YQnXGcbQOmKHwVVPyamLVJM",
+  authDomain: "cost-accountant-45433.firebaseapp.com",
+  projectId: "cost-accountant-45433",
+  storageBucket: "cost-accountant-45433.firebasestorage.app",
+  messagingSenderId: "662431346161",
+  appId: "1:662431346161:web:58bdeb331767a315506850",
+  measurementId: "G-NP6KZFBQ8Y"
+};
+const CLOUD = {fs: null, on: false, state: 'off', err: '', unsub: []};
+const cloudOff = () => { try { return localStorage.getItem('nahj_cloud_off') === '1'; } catch (e) { return false; } };
+const setCloudOff = v => { try { localStorage.setItem('nahj_cloud_off', v ? '1' : '0'); } catch (e) { /* ignore */ } };
+const colRef = n => CLOUD.fs.collection('nahj_' + n);
+const docKey = (n, v) => n === 'settings' ? 'cfg' : String(v.id);
+const clean = v => JSON.parse(JSON.stringify(v));
+const CLOUD_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{col}/{id} {
+      allow read, write: if col.matches('nahj_.*');
+    }
+  }
+}`;
+
+/* عمليات Firestore الخام */
+const fsPut = (n, v) => colRef(n).doc(docKey(n, v)).set(clean(v));
+const fsDel = (n, k) => colRef(n).doc(String(k)).delete();
+async function fsBulk(n, arr) {
+  for (let i = 0; i < arr.length; i += 400) {
+    const b = CLOUD.fs.batch();
+    arr.slice(i, i + 400).forEach(v => b.set(colRef(n).doc(docKey(n, v)), clean(v)));
+    await b.commit();
+  }
+}
+async function fsClear(n) {
+  const snap = await colRef(n).get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const b = CLOUD.fs.batch();
+    snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+    await b.commit();
+  }
+}
+function cloudErr(e) {
+  console.error(e);
+  const code = (e && e.code) || '';
+  CLOUD.err = code === 'permission-denied' ? 'رُفض الوصول: راجع قواعد Firestore وبريد حسابك' : (e && e.message) || 'خطأ غير معروف';
+  if (!cloudErr.t || Date.now() - cloudErr.t > 8000) { cloudErr.t = Date.now(); toast('تعذرت المزامنة السحابية: ' + CLOUD.err, true); }
+  CLOUD.state = 'error'; refreshCloudUI();
+}
+const guard = p => Promise.resolve(p).catch(cloudErr);
+
+/* الدوال التي يستدعيها باقي التطبيق (تكتب محلياً ثم سحابياً) */
+async function dbPut(s, v) { await localPut(s, v); if (CLOUD.on) guard(fsPut(s, v)); }
+async function dbBulk(s, arr) { await localBulk(s, arr); if (CLOUD.on) await guard(fsBulk(s, arr)); }
+async function dbDel(s, k) { await localDel(s, k); if (CLOUD.on) guard(fsDel(s, k)); }
+async function dbClear(s) { await localClear(s); if (CLOUD.on) await guard(fsClear(s)); }
+
+/* استقبال التغييرات من السحابة */
+const upsert = (arr, v) => { const i = arr.findIndex(x => x.id === v.id); if (i >= 0) arr[i] = v; else arr.push(v); };
+let renderTimer = null;
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(function tick() {
+    const a = document.activeElement;
+    if (dlg.open || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) { renderTimer = setTimeout(tick, 2000); return; }
+    render();
+  }, 300);
+}
+async function cloudApply(name, snap) {
+  const adds = [], dels = [];
+  snap.docChanges().forEach(ch => {
+    if (ch.type === 'removed') dels.push(name === 'settings' ? ch.doc.id : +ch.doc.id);
+    else adds.push(ch.doc.data());
+  });
+  if (!adds.length && !dels.length) return;
+  if (adds.length) await localBulk(name, adds);
+  for (const k of dels) await localDel(name, k);
+  if (name === 'students') { adds.forEach(v => upsert(S.students, v)); S.students = S.students.filter(x => !dels.includes(x.id)); }
+  else if (name === 'payments') { adds.forEach(v => upsert(S.payments, v)); S.payments = S.payments.filter(x => !dels.includes(x.id)); }
+  else if (name === 'settings') {
+    const c = adds.find(x => x.key === 'cfg');
+    if (c) {
+      const d = Object.assign(defaultCfg(), c);
+      d.stages = STAGE_DEFS.map(def => Object.assign({key: def.key, name: def.name, fee: 0, sub: 0, sections: ['أ', 'ب', 'ج']}, (c.stages || []).find(x => x.key === def.key) || {}));
+      S.cfg = d;
+    }
+  }
+  reindex(); renderNav(); scheduleRender();
+}
+function cloudListen() {
+  CLOUD.unsub.forEach(u => u()); CLOUD.unsub = [];
+  ['settings', 'students', 'payments'].forEach(n => {
+    CLOUD.unsub.push(colRef(n).onSnapshot(snap => { cloudApply(n, snap).catch(cloudErr); }, cloudErr));
+  });
+}
+
+/* المزامنة الأولى بعد تسجيل الدخول */
+async function cloudFirstSync() {
+  const [st, pa, cf] = await Promise.all([colRef('students').limit(1).get(), colRef('payments').limit(1).get(), colRef('settings').doc('cfg').get()]);
+  const cloudEmpty = st.empty && pa.empty, localHas = S.students.length || S.payments.length;
+  if (cloudEmpty && localHas) {
+    if (confirm(`السحابة فارغة ويوجد على هذا الجهاز ${S.students.length} طالب و${S.payments.length} تسديد.\nهل ترفعها إلى السحابة لتظهر على كل الأجهزة؟`)) {
+      await fsBulk('students', S.students); await fsBulk('payments', S.payments); await fsPut('settings', S.cfg);
+    }
+  } else if (!cloudEmpty && localHas) {
+    if (!confirm('في السحابة بيانات موجودة مسبقاً، وعلى هذا الجهاز بيانات محلية مختلفة.\nلتفادي الخلط سيتم استبدال بيانات هذا الجهاز ببيانات السحابة. هل تتابع؟\n(اضغط إلغاء لإيقاف المزامنة والإبقاء على بيانات الجهاز)')) return false;
+    await localClear('students'); await localClear('payments'); S.students = []; S.payments = []; reindex();
+  }
+  if (!cf.exists) await fsPut('settings', S.cfg);
+  return true;
+}
+async function startCloud() {
+  CLOUD.state = 'connecting'; CLOUD.err = ''; refreshCloudUI();
+  try {
+    const ok = await cloudFirstSync();
+    if (!ok) { CLOUD.on = false; CLOUD.state = 'off'; setCloudOff(true); refreshCloudUI(); return; }
+    CLOUD.on = true; cloudListen(); CLOUD.state = 'on';
+  } catch (e) { cloudErr(e); return; }
+  refreshCloudUI();
+}
+function stopCloud() { CLOUD.unsub.forEach(u => u()); CLOUD.unsub = []; CLOUD.on = false; if (CLOUD.state !== 'error') CLOUD.state = 'off'; refreshCloudUI(); }
+function cloudBoot() {
+  if (!window.firebase || !firebase.firestore) { CLOUD.state = 'nosdk'; refreshCloudUI(); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    CLOUD.fs = firebase.firestore();
+    try { CLOUD.fs.enablePersistence({synchronizeTabs: true}).catch(() => {}); } catch (e) { /* ignore */ }
+    if (!cloudOff()) startCloud(); else refreshCloudUI();
+  } catch (e) { console.error(e); CLOUD.state = 'nosdk'; refreshCloudUI(); }
+}
+
+/* واجهة المزامنة */
+const CL_LABEL = {off: 'المزامنة متوقفة', connecting: 'جارٍ الاتصال…', on: 'متزامن مع السحابة', error: 'خطأ في المزامنة', nosdk: 'السحابة غير متاحة (لا يوجد إنترنت)'};
+const cloudLbl = () => `<br>${CL_LABEL[CLOUD.state]}`;
+function refreshCloudUI() { if (!$('#pt')) return; renderNav(); if (S.view === 'set' && !dlg.open) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+function cloudCard() {
+  const st = CLOUD.state, badgeCls = st === 'on' ? 'b-ok' : st === 'error' ? 'b-late' : st === 'connecting' ? 'b-part' : 'b-new';
+  const btn = st === 'nosdk' ? '' : (CLOUD.on || st === 'connecting' || st === 'error' && !cloudOff())
+    ? `<button class="btn" data-act="cloudStop">إيقاف المزامنة</button>${st === 'error' ? '<button class="btn" data-act="cloudStart">إعادة المحاولة</button>' : ''}`
+    : `<button class="btn pri" data-act="cloudStart">${ico('db')} تفعيل المزامنة</button>`;
+  return `<div class="card cp" style="margin-top:16px"><h2>المزامنة السحابية (Firebase)</h2>
+    <p class="hint">تجمع بيانات الطلاب والتسديدات في سحابة واحدة لتراها على أي جهاز. بلا بريد ولا كلمة مرور، وتعمل تلقائياً. يبقى التطبيق يعمل بدون إنترنت ويزامن عند عودة الاتصال.</p>
+    <p style="margin:10px 0"><span class="badge ${badgeCls}">${CL_LABEL[st]}</span></p>${CLOUD.err ? `<div class="warnbox">${esc(CLOUD.err)}</div>` : ''}
+    <div class="acts" style="margin-top:8px">${btn}</div>
+    <div class="warnbox" style="margin-top:14px">بدون تسجيل دخول، أي شخص يملك رابط التطبيق يستطيع قراءة البيانات وتعديلها. لا تنشر الرابط، وخذ نسخة احتياطية بين فترة وأخرى.</div>
+    <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">خطوات الإعداد لمرة واحدة في Firebase</summary>
+      <ol style="line-height:2;padding-inline-start:22px">
+        <li>أنشئ قاعدة <b>Firestore Database</b> (Build ← Firestore Database ← Create database).</li>
+        <li>من تبويب <b>Rules</b> الصق القواعد أدناه ثم اضغط Publish.</li>
+      </ol>
+      <pre dir="ltr" style="background:#0b2a2d;color:#d7e6e4;padding:14px;border-radius:10px;overflow:auto;font-size:12.5px;text-align:left">${esc(CLOUD_RULES)}</pre>
+      <button class="btn sm" data-act="copyRules">نسخ القواعد</button></details></div>`;
+}
+ACT.copyRules = async () => { try { await navigator.clipboard.writeText(CLOUD_RULES); toast('تم نسخ القواعد'); } catch (e) { toast('تعذر النسخ، حدد النص يدوياً', true); } };
+ACT.cloudStart = () => { setCloudOff(false); CLOUD.err = ''; startCloud(); };
+ACT.cloudStop = () => { if (confirm('إيقاف المزامنة؟ تبقى بيانات هذا الجهاز كما هي ولن تُرسل أي تغييرات جديدة.')) { setCloudOff(true); CLOUD.err = ''; CLOUD.state = 'off'; stopCloud(); } };
+
+/* =====================================================================
+   التثبيت على الهاتف (PWA)
+   ===================================================================== */
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEv = e; if ($('#pa')) render(); });
+window.addEventListener('appinstalled', () => { S.installEv = null; toast('تم تثبيت التطبيق على جهازك'); if ($('#pa')) render(); });
+const installBtn = () => (S.installEv && !isStandalone()) ? `<button class="btn gold" data-act="install">${ico('down')} تثبيت التطبيق</button>` : '';
+function installCard() {
+  if (isStandalone()) return `<div class="card cp" style="margin-top:16px"><h2>التثبيت على الهاتف</h2><p class="okbox" style="margin:10px 0 0">التطبيق مثبّت ويعمل بوضع التطبيق الكامل.</p></div>`;
+  return `<div class="card cp" style="margin-top:16px"><h2>التثبيت على الهاتف</h2>
+    <p class="hint">ثبّت التطبيق على الشاشة الرئيسية ليفتح بملء الشاشة كأي تطبيق، ويعمل بدون إنترنت.</p>
+    <div class="acts" style="margin-top:10px">${S.installEv ? `<button class="btn pri" data-act="install">${ico('down')} تثبيت الآن</button>` : ''}</div>
+    <ul style="line-height:2;padding-inline-start:22px;margin:10px 0 0">
+      <li><b>أندرويد (Chrome):</b> القائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+      <li><b>آيفون (Safari):</b> زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    </ul>
+    <p class="hint">يظهر خيار التثبيت فقط عند فتح التطبيق من رابط https.</p></div>`;
+}
+ACT.install = async () => {
+  if (!S.installEv) return toast(isIOS() ? 'في Safari: زر المشاركة ← إضافة إلى الشاشة الرئيسية' : 'استخدم قائمة المتصفح ← تثبيت التطبيق', true);
+  S.installEv.prompt(); try { await S.installEv.userChoice; } catch (e) { /* ignore */ } S.installEv = null; render();
+};
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e)));
+}
+
+/* =====================================================================
+   التصدير والطباعة
+   ===================================================================== */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';
+const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, '-').trim();
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function sheetName(n, used) {
+  let s = String(n).replace(/[\[\]*?\/\\:]/g, ' ').trim().slice(0, 31) || 'ورقة', b = s, i = 2;
+  while (used.has(s)) s = b.slice(0, 27) + ' ' + i++;
+  used.add(s); return s;
+}
+function exportXLSX(sheets, filename) {
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new(), used = new Set();
+    sheets.forEach(sh => {
+      const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+      ws['!cols'] = (sh.widths || []).map(w => ({wch: w}));
+      XLSX.utils.book_append_sheet(wb, ws, sheetName(sh.name, used));
+    });
+    wb.Workbook = wb.Workbook || {}; wb.Workbook.Views = [{RTL: true}];
+    XLSX.writeFile(wb, safeName(filename) + '.xlsx');
+    toast('تم تنزيل ملف Excel');
+  } else {
+    const html = '<html dir="rtl"><head><meta charset="utf-8"></head><body>' + sheets.map(sh => `<h3>${esc(sh.name)}</h3><table border="1">` + sh.rows.map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</table>').join('<br>') + '</body></html>';
+    downloadBlob(new Blob(['﻿' + html], {type: 'application/vnd.ms-excel'}), safeName(filename) + '.xls');
+    toast('مكتبة Excel غير متاحة (لا يوجد إنترنت)، نُزّل الملف بصيغة .xls ويفتح في Excel', true);
+  }
+}
+function repSheets() {
+  const d = reportData(), hdr = d.cols.map(c => c.h), first = d.cols.findIndex(x => x.n);
+  const sheets = d.groups.map(g => {
+    const rows = [[S.cfg.school], [`كشف أقساط الطلاب · ${g.title} · العام الدراسي ${S.cfg.year}`], [`التاريخ: ${fmtDate(today())}`], [], hdr];
+    g.rows.forEach((s, i) => { const c = C(s.id); rows.push(d.cols.map(col => repCell(col.k, s, c, i))); });
+    rows.push(d.cols.map((col, j) => j === 0 ? `المجموع (${g.tot.n} طالب)` : (j < first ? '' : repTotalCell(col.k, g.tot))));
+    return {name: g.title, rows, widths: d.cols.map(c => c.k === 'name' ? 36 : c.k === 'i' ? 6 : c.k === 'stage' ? 18 : 15)};
+  });
+  if (d.groups.length > 1) {
+    const rows = [[S.cfg.school], [`ملخص الأقساط · العام الدراسي ${S.cfg.year}`], [], ['المرحلة', 'عدد الطلاب', 'المبلغ الكلي', 'المسدد', 'المتبقي']];
+    d.groups.forEach(g => rows.push([g.title, g.tot.n, g.tot.total, g.tot.paid, g.tot.remaining]));
+    rows.push(['المجموع', d.all.n, d.all.total, d.all.paid, d.all.remaining]);
+    sheets.unshift({name: 'ملخص', rows, widths: [26, 12, 16, 16, 16]});
+  }
+  return sheets;
+}
+const RP_CSS = `<style>
+.rp{font-family:'IBM Plex Sans Arabic','Cairo',Tahoma,sans-serif;color:#111;direction:rtl;font-size:12.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp h1{font:800 20px 'Cairo',Tahoma,sans-serif;margin:0 0 2px;color:#0b2a2d}
+.rp h2{font:700 15px 'Cairo',Tahoma,sans-serif;margin:14px 0 6px;color:#0b2a2d}
+.rp .meta{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:10px;color:#333}
+.rp table{width:100%;border-collapse:collapse;margin-bottom:6px}
+.rp thead{display:table-header-group}
+.rp th{background:#0f766e;color:#fff;padding:6px 8px;text-align:right;font-weight:600;border:1px solid #0b5c56}
+.rp td{padding:5px 8px;border:1px solid #c5d3d0;vertical-align:middle}
+.rp tbody tr:nth-child(even) td{background:#f4f8f7}
+.rp .n{text-align:left;white-space:nowrap}
+.rp tfoot td{background:#dcebe8;font-weight:700}
+.rp tr{page-break-inside:avoid}
+.rp .pb{page-break-before:always}
+.rp .sm{display:flex;gap:22px;flex-wrap:wrap;margin:8px 0 4px;font-weight:600}
+.rp .sig{display:flex;justify-content:space-around;margin-top:34px;color:#333}
+.rp .sig div{border-top:1px solid #555;padding-top:6px;min-width:150px;text-align:center}
+.rp .rc{border:3px double #0f766e;padding:14px 18px;border-radius:6px}
+.rp .rch{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:12px}
+.rp .rcn{text-align:left;color:#333}.rp .rcn b{display:block;font:800 24px 'Cairo',Tahoma,sans-serif;color:#b4123c}
+.rp .rcl{margin:8px 0;font-size:14px}.rp .rcl b{font-weight:700}
+.rp .rca{margin:12px 0;padding:10px 14px;background:#f4f8f7;border:1px dashed #0f766e;border-radius:6px;font-size:14px}
+.rp .g2{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:8px 0}
+</style>`;
+function docHead(title, sub) {
+  return `<div class="meta"><div><h1>${esc(S.cfg.school)}</h1><div>${esc(title)}${sub ? ' · ' + esc(sub) : ''}</div></div><div style="text-align:left">العام الدراسي: ${esc(S.cfg.year)}<br>التاريخ: ${fmtDate(today())}</div></div>`;
+}
+function reportHTML(d) {
+  const head = d.cols.map(c => `<th${c.n ? ' class="n"' : ''}>${c.h}</th>`).join(''), first = d.cols.findIndex(x => x.n);
+  const body = d.groups.map((g, gi) => {
+    const rows = g.rows.map((s, i) => { const c = C(s.id); return '<tr>' + d.cols.map(col => { const v = repCell(col.k, s, c, i); return `<td${col.n ? ' class="n"' : ''}>${esc(col.n ? fmt(v) : v)}</td>`; }).join('') + '</tr>'; }).join('');
+    const foot = d.cols.map((col, j) => j === 0 ? `<td colspan="${first}">المجموع (${g.tot.n} طالب)</td>` : (j < first ? '' : `<td class="n">${fmt(repTotalCell(col.k, g.tot))}</td>`)).join('');
+    return `<h2 class="${gi && d.grouped ? 'pb' : ''}">${esc(g.title)}</h2><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody><tfoot><tr>${foot}</tr></tfoot></table>`;
+  }).join('');
+  return RP_CSS + `<div class="rp">${docHead('كشف أقساط الطلاب', d.scope)}
+    <div class="sm"><span>عدد الطلاب: ${d.all.n}</span><span>المبلغ الكلي: ${fmt(d.all.total)}</span><span>المسدد: ${fmt(d.all.paid)}</span><span>المتبقي: ${fmt(d.all.remaining)} ${esc(S.cfg.currency)}</span></div>
+    ${body}<div class="sig"><div>المحاسب</div><div>مدير المدرسة</div></div></div>`;
+}
+function printHTML(html, title, size) {
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const w = f.contentWindow, d = w.document;
+  d.open();
+  d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="${FONT_URL}" rel="stylesheet"><style>@page{size:${size || 'A4'};margin:11mm}html,body{margin:0;padding:0;background:#fff}</style></head><body>${html}</body></html>`);
+  d.close();
+  const ready = d.fonts && d.fonts.ready ? Promise.race([d.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  ready.then(() => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { toast('تعذرت الطباعة', true); } setTimeout(() => f.remove(), 60000); }, 250));
+}
+async function pdfHTML(html, filename, landscape) {
+  if (!window.html2pdf) { toast('مكتبة PDF غير متاحة (لا يوجد إنترنت). في نافذة الطباعة اختر «حفظ كـ PDF».', true); printHTML(html, filename); return; }
+  toast('جارٍ إنشاء ملف PDF…');
+  const el = document.createElement('div'); el.innerHTML = html;
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await html2pdf().set({
+      margin: [10, 8, 12, 8], filename: safeName(filename) + '.pdf', image: {type: 'jpeg', quality: .96},
+      html2canvas: {scale: 2, useCORS: true, backgroundColor: '#ffffff'}, jsPDF: {unit: 'mm', format: 'a4', orientation: landscape ? 'landscape' : 'portrait'},
+      pagebreak: {mode: ['css', 'legacy'], avoid: ['tr']}
+    }).from(el).save();
+    toast('تم تنزيل ملف PDF');
+  } catch (err) { console.error(err); toast('تعذر إنشاء PDF. استخدم الطباعة ثم «حفظ كـ PDF».', true); }
+}
+const repName = d => `تقرير الأقساط - ${d.scope} - ${today()}`;
+ACT.repPrint = () => { const d = reportData(); if (!d.groups.length) return toast('لا توجد بيانات للطباعة', true); printHTML(reportHTML(d), repName(d)); };
+ACT.repPdf = () => { const d = reportData(); if (!d.groups.length) return toast('لا توجد بيانات', true); pdfHTML(reportHTML(d), repName(d)); };
+ACT.repXls = () => { const d = reportData(); if (!d.groups.length) return toast('لا توجد بيانات', true); exportXLSX(repSheets(), repName(d)); };
+
+/* ---------- المتأخرون: تصدير وطباعة ---------- */
+function lateRows() { return lateList().map((s, i) => { const c = C(s.id); return [i + 1, s.name, stageName(s.stage), s.section || '—', s.phone || '', c.lateCount, c.overdue, c.lateDays, c.remaining]; }); }
+const LATE_HDR = ['ت', 'اسم الطالب', 'المرحلة', 'الشعبة', 'هاتف ولي الأمر', 'عدد الأقساط المتأخرة', 'المبلغ المتأخر', 'أيام التأخير', 'المتبقي الكلي'];
+ACT.lateXls = () => {
+  const r = lateRows(); if (!r.length) return toast('لا يوجد متأخرون', true);
+  exportXLSX([{name: 'المتأخرون', rows: [[S.cfg.school], [`قائمة المتأخرين في التسديد · ${fmtDate(today())}`], [], LATE_HDR, ...r], widths: [6, 34, 18, 10, 16, 14, 16, 12, 16]}], `المتأخرون - ${today()}`);
+};
+ACT.latePrint = () => {
+  const r = lateRows(); if (!r.length) return toast('لا يوجد متأخرون', true);
+  const cols = [{h: 'ت'}, {h: 'اسم الطالب'}, {h: 'المرحلة / الشعبة'}, {h: 'الهاتف'}, {h: 'المبلغ المتأخر', n: 1}, {h: 'أيام التأخير', n: 1}, {h: 'المتبقي الكلي', n: 1}];
+  const tot = r.reduce((a, x) => a + x[6], 0);
+  const rows = r.map(x => `<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td>${esc(x[2])} / ${esc(x[3])}</td><td>${esc(x[4])}</td><td class="n">${fmt(x[6])}</td><td class="n">${x[7]}</td><td class="n">${fmt(x[8])}</td></tr>`).join('');
+  printHTML(RP_CSS + `<div class="rp">${docHead('قائمة المتأخرين في التسديد')}<table><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${c.h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">المجموع (${r.length} طالب)</td><td class="n">${fmt(tot)}</td><td></td><td></td></tr></tfoot></table></div>`, 'المتأخرون');
+};
+
+/* ---------- الوصل وكشف الحساب ---------- */
+function paidUpTo(p) { return (S.payBy.get(p.studentId) || []).filter(x => x.date < p.date || (x.date === p.date && x.id <= p.id)).reduce((a, x) => a + x.amount, 0); }
+function receiptHTML(p) {
+  const s = S.sMap.get(p.studentId), c = C(s.id), up = paidUpTo(p), rem = Math.max(0, c.total - up), cur = esc(S.cfg.currency);
+  return RP_CSS + `<div class="rp"><div class="rc">
+    <div class="rch"><div><h1>${esc(S.cfg.school)}</h1><div>وصل استلام مبلغ · العام الدراسي ${esc(S.cfg.year)}</div></div><div class="rcn">رقم الوصل<b>${p.receipt || '—'}</b>التاريخ: ${fmtDate(p.date)}</div></div>
+    <div class="rcl">استلمنا من ولي أمر الطالب: <b>${esc(s.name)}</b></div>
+    <div class="rcl">المرحلة: <b>${esc(stageName(s.stage))}</b> &nbsp;·&nbsp; الشعبة: <b>${esc(s.section || '—')}</b></div>
+    <div class="rca">مبلغاً قدره: <b>${fmt(p.amount)}</b> ${cur}<br>فقط ${esc(tafqeet(p.amount))} ${cur} لا غير${p.note ? `<br>وذلك عن: ${esc(p.note)}` : ''}</div>
+    <div class="g2"><div>المبلغ الكلي المستحق: <b>${fmt(c.total)}</b> ${cur}</div><div>المسدد لحد هذا الوصل: <b>${fmt(up)}</b> ${cur}</div><div>المتبقي بعد هذا الوصل: <b>${fmt(rem)}</b> ${cur}</div></div>
+    <div class="sig"><div>توقيع المستلم</div><div>ختم المدرسة</div></div></div></div>`;
+}
+ACT.printReceipt = t => { const p = S.payments.find(x => x.id === +t.dataset.id); if (p) printHTML(receiptHTML(p), 'وصل ' + (p.receipt || ''), 'A5 landscape'); };
+ACT.printStmt = t => {
+  const s = S.sMap.get(+t.dataset.id); if (!s) return;
+  const c = C(s.id), pays = S.payBy.get(s.id) || [], cur = esc(S.cfg.currency);
+  const sl = {paid: 'مسدد', late: 'متأخر', part: 'جزئي', wait: 'بانتظار الموعد'};
+  const sch = c.sched.map(e => `<tr><td>${esc(e.label)}</td><td>${fmtDate(e.due)}</td><td class="n">${fmt(e.amount)}</td><td class="n">${fmt(e.covered)}</td><td class="n">${fmt(e.rest)}</td><td>${sl[e.status]}</td></tr>`).join('');
+  const pr = pays.map(p => `<tr><td>${p.receipt || '—'}</td><td>${fmtDate(p.date)}</td><td class="n">${fmt(p.amount)}</td><td>${esc(p.note || '')}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد تسديدات</td></tr>';
+  printHTML(RP_CSS + `<div class="rp">${docHead('كشف حساب طالب')}
+    <div class="g2"><div>الطالب: <b>${esc(s.name)}</b></div><div>المرحلة / الشعبة: <b>${esc(stageName(s.stage))} / ${esc(s.section || '—')}</b></div>
+    <div>ولي الأمر: <b>${esc(s.guardian || '—')}</b></div><div>الهاتف: <b>${esc(s.phone || '—')}</b></div>
+    <div>القسط الأساسي: <b>${fmt(c.base)}</b> ${cur}</div><div>التخفيض: <b>${fmt(c.disc)}</b> ${c.disc ? '(' + esc(s.discountReason || '') + ')' : ''}</div>
+    <div>الاشتراك: <b>${fmt(c.sub)}</b></div><div>الإجمالي المستحق: <b>${fmt(c.total)}</b> ${cur}</div>
+    <div>المسدد: <b>${fmt(c.paid)}</b> ${cur}</div><div>المتبقي: <b>${fmt(c.remaining)}</b> ${cur}</div></div>
+    <h2>جدول الأقساط</h2><table><thead><tr><th>البند</th><th>الموعد</th><th class="n">المبلغ</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>الحالة</th></tr></thead><tbody>${sch}</tbody></table>
+    <h2>سجل التسديدات</h2><table><thead><tr><th>الوصل</th><th>التاريخ</th><th class="n">المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${pr}</tbody></table>
+    <div class="sig"><div>المحاسب</div><div>ولي الأمر</div></div></div>`, 'كشف حساب ' + s.name);
+};
+
+/* =====================================================================
+   الاستيراد من Excel
+   ===================================================================== */
+const IMP = {parsed: []};
+function headerKey(c) {
+  const n = normAr(c); if (!n) return null;
+  if (/سبب/.test(n)) return 'why';
+  if (/هاتف|موبايل|جوال|واتس|تلفون|محمول|^رقم/.test(n)) return 'phone';
+  if (/ولي/.test(n)) return 'guardian';
+  if (/تخفيض|خصم|تخفيظ/.test(n)) return 'disc';
+  if (/مقدم/.test(n)) return 'down';
+  if (/اشتراك/.test(n)) return 'sub';
+  if (/مرحل|صف/.test(n)) return 'stage';
+  if (/شعب/.test(n)) return 'section';
+  if (/اسم|طالب/.test(n)) return 'name';
+  return null;
+}
+function detectStage(t) {
+  const n = normAr(t); if (!n) return null;
+  const rules = [[/سادس|(^|\D)6(\D|$)/, 6], [/خامس|(^|\D)5(\D|$)/, 5], [/رابع|(^|\D)4(\D|$)/, 4], [/ثالث|(^|\D)3(\D|$)/, 3], [/ثاني|(^|\D)2(\D|$)/, 2], [/اول|(^|\D)1(\D|$)/, 1]];
+  let ord = 0; for (const [r, o] of rules) if (r.test(n)) { ord = o; break; }
+  if (!ord) return null;
+  return ord <= 3 ? 'm' + ord : 'p' + ord;
+}
+function cleanSection(x) {
+  x = String(x || '').trim().replace(/^شعب[هة]\s*/, '').trim(); if (!x) return '';
+  const L = {a: 'أ', b: 'ب', c: 'ج', d: 'د', e: 'هـ'}; if (L[x.toLowerCase()]) return L[x.toLowerCase()];
+  if (/^[اإآ]$/.test(x)) return 'أ'; if (x === 'ه') return 'هـ';
+  return x;
+}
+function sectionFromText(t) {
+  const n = normAr(t); if (!n) return '';
+  const m = n.match(/شعب[ه]?\s*[:\-]?\s*(\S+)/); if (m) return cleanSection(m[1]);
+  const tk = n.split(/[\s\-_/,،()]+/).filter(Boolean), last = tk[tk.length - 1];
+  if (tk.length > 1 && last && last.length === 1 && /[ا-ي]/.test(last)) return cleanSection(last);
+  return '';
+}
+function matchSection(stage, sec) {
+  if (!sec) return '';
+  const hit = sectionList(stage).find(x => normAr(x) === normAr(sec)); return hit || sec;
+}
+function parseSheets(sheets) {
+  const out = [];
+  sheets.forEach(sh => {
+    const data = sh.rows.filter(r => r && r.some(c => String(c).trim() !== ''));
+    if (!data.length) return;
+    let hi = -1, map = {};
+    for (let i = 0; i < Math.min(12, data.length); i++) if (data[i].some(c => headerKey(c) === 'name')) { hi = i; break; }
+    if (hi >= 0) data[hi].forEach((c, j) => { const k = headerKey(c); if (k && map[k] === undefined) map[k] = j; });
+    else { const numeric = data.slice(0, 5).every(r => /^\d+$/.test(String(r[0]).trim())) && data[0].length > 1; map = {name: numeric ? 1 : 0}; if (data[0].length > 1 + map.name) map.stage = undefined; }
+    const sheetStage = detectStage(sh.name), sheetSec = sectionFromText(sh.name);
+    for (let i = hi + 1; i < data.length; i++) {
+      const r = data[i], g = k => map[k] === undefined ? '' : String(r[map[k]] ?? '').trim();
+      const name = g('name');
+      if (!name || /^\d+$/.test(name) || /المجموع|الاجمالي|الإجمالي/.test(name) || headerKey(name) === 'name' && name.length < 14 && /^(اسم|الاسم|اسم الطالب)/.test(name)) continue;
+      const stageCell = g('stage');
+      out.push({
+        name, stage: (stageCell && detectStage(stageCell)) || sheetStage || null,
+        section: g('section') ? cleanSection(g('section')) : (sectionFromText(stageCell) || sheetSec || ''),
+        guardian: g('guardian'), phone: g('phone'), down: num(g('down')), disc: num(g('disc')), why: g('why'), sub: map.sub === undefined ? null : num(g('sub')), sheet: sh.name
+      });
+    }
+  });
+  return out;
+}
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || '', cnt = ch => first.split(ch).length - 1;
+  const delim = cnt('\t') >= cnt(';') && cnt('\t') >= cnt(',') && cnt('\t') > 0 ? '\t' : (cnt(';') > cnt(',') ? ';' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; rows.push(row); row = []; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+ACT.import = () => {
+  IMP.parsed = [];
+  openDlg('استيراد الطلاب من Excel', `
+    <div class="okbox" style="background:var(--tealL);color:var(--ink)">ارفع ملف Excel يحوي الأسماء لجميع الصفوف والشعب. يتعرف البرنامج على أعمدة: <b>الاسم، المرحلة، الشعبة، ولي الأمر، الهاتف، المقدم، التخفيض، سبب التخفيض</b>. العمود الوحيد المطلوب هو الاسم. يمكنك وضع كل مرحلة (أو كل شعبة) في ورقة منفصلة باسمها مثل «الأول المتوسط - أ».</div>
+    <div class="fg">
+      <div class="fld full"><label for="impFile">ملف Excel أو CSV</label><input type="file" id="impFile" accept=".xlsx,.xls,.xlsm,.csv" style="padding-top:8px"></div>
+      <div class="fld"><label for="imp_stage">المرحلة الافتراضية (إن لم تُذكر في الملف)</label><select id="imp_stage"><option value="">بلا (تخطي الصفوف بلا مرحلة)</option>${stageOptions('')}</select></div>
+      <div class="fld"><label for="imp_sec">الشعبة الافتراضية</label><input id="imp_sec" placeholder="مثال: أ"></div>
+      <div class="fld full"><label class="chk"><input type="checkbox" id="imp_recv" checked> اعتبر «المقدم» المذكور في الملف مستلماً (يُسجَّل تسديداً)</label></div>
+    </div><div id="impPrev" style="margin-top:14px"></div>`,
+    `<button class="btn pri" id="impGo" data-act="impConfirm" disabled>${ico('check')} استيراد الطلاب</button><button class="btn" data-act="impTpl">${ico('down')} تنزيل نموذج Excel</button><button class="btn" data-act="close">إلغاء</button>`);
+};
+async function importRead(file) {
+  try {
+    const buf = await file.arrayBuffer(); let sheets;
+    if (/\.csv$/i.test(file.name)) {
+      let txt = new TextDecoder('utf-8').decode(buf);
+      if (txt.includes('�')) { try { txt = new TextDecoder('windows-1256').decode(buf); } catch (e) { /* ignore */ } }
+      sheets = [{name: '', rows: parseCSV(txt)}];
+    } else {
+      if (!window.XLSX) return toast('مكتبة Excel غير متاحة (يلزم إنترنت لأول تحميل). احفظ الملف بصيغة CSV وأعد المحاولة.', true);
+      const wb = XLSX.read(buf, {type: 'array'});
+      sheets = wb.SheetNames.map(n => ({name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: '', raw: false})}));
+    }
+    IMP.parsed = parseSheets(sheets);
+    if (!IMP.parsed.length) toast('لم أجد أسماء في الملف. تأكد من وجود عمود «الاسم».', true);
+    impPreview();
+  } catch (err) { console.error(err); toast('تعذرت قراءة الملف', true); }
+}
+function impResolve() {
+  const ds = $('#imp_stage').value, dsec = $('#imp_sec').value.trim();
+  const have = new Set(S.students.map(s => normAr(s.name) + '|' + s.stage + '|' + normAr(s.section || '')));
+  const out = {ok: [], dup: 0, noStage: 0, byStage: {}};
+  IMP.parsed.forEach(r => {
+    const stage = r.stage || ds; if (!stage) { out.noStage++; return; }
+    const section = matchSection(stage, r.section || dsec), key = normAr(r.name) + '|' + stage + '|' + normAr(section);
+    if (have.has(key)) { out.dup++; return; }
+    have.add(key); out.ok.push(Object.assign({}, r, {stage, section})); out.byStage[stage] = (out.byStage[stage] || 0) + 1;
+  });
+  return out;
+}
+function impPreview() {
+  const el = $('#impPrev'), go = $('#impGo'); if (!el) return;
+  if (!IMP.parsed.length) { el.innerHTML = ''; go.disabled = true; return; }
+  const o = impResolve();
+  const chips = STAGE_DEFS.filter(s => o.byStage[s.key]).map(s => `<span class="badge b-act">${esc(stageName(s.key))}: ${o.byStage[s.key]}</span>`).join(' ');
+  const rows = o.ok.slice(0, 10).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(stageName(r.stage))}</td><td>${esc(r.section || '—')}</td><td>${esc(r.guardian)}</td><td>${esc(r.phone)}</td></tr>`).join('');
+  el.innerHTML = `<div class="sum"><span>صفوف مقروءة <b>${IMP.parsed.length}</b></span><span>ستُضاف <b>${o.ok.length}</b></span><span>مكررة (تُتخطى) <b>${o.dup}</b></span>${o.noStage ? `<span style="color:var(--bad)">بلا مرحلة (تُتخطى) <b>${o.noStage}</b></span>` : ''}</div>
+    ${o.noStage ? '<div class="warnbox">بعض الصفوف بلا مرحلة. اختر «المرحلة الافتراضية» أعلاه أو أضف عمود المرحلة في الملف.</div>' : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${chips}</div>
+    ${o.ok.length ? `<div class="tw"><table class="tbl"><thead><tr><th>الاسم</th><th>المرحلة</th><th>الشعبة</th><th>ولي الأمر</th><th>الهاتف</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">معاينة أول ${Math.min(10, o.ok.length)} من ${o.ok.length}</p>` : ''}`;
+  go.disabled = !o.ok.length; go.lastChild.textContent = ` استيراد ${o.ok.length} طالب`;
+}
+document.addEventListener('input', e => { if (['imp_stage', 'imp_sec'].includes(e.target.id)) impPreview(); });
+ACT.impConfirm = async () => {
+  const o = impResolve(); if (!o.ok.length) return;
+  const recv = $('#imp_recv').checked, stu = [], pays = [];
+  let sid = nextId(S.students), pid = nextId(S.payments);
+  o.ok.forEach(r => {
+    const st = stageOf(r.stage);
+    const s = {id: sid++, name: r.name, stage: r.stage, section: r.section, guardian: r.guardian, phone: r.phone, regDate: today(), baseFee: st.fee,
+      discount: Math.min(r.disc, st.fee), discountReason: r.disc > 0 ? (r.why || 'غير مذكور') : '', subscription: r.sub === null ? st.sub : r.sub, downPayment: r.down,
+      installments: S.cfg.defInst, firstDue: S.cfg.defFirstDue, createdAt: today(), remindedAt: ''};
+    stu.push(s);
+    if (recv && r.down > 0) pays.push({id: pid++, studentId: s.id, amount: r.down, date: today(), note: 'المقدم', receipt: S.cfg.receiptNo++});
+    if (r.section && !st.sections.includes(r.section)) st.sections.push(r.section);
+  });
+  await dbBulk('students', stu); if (pays.length) await dbBulk('payments', pays); await saveCfg();
+  S.students.push(...stu); S.payments.push(...pays); reindex(); closeDlg(); render();
+  const zero = S.cfg.stages.filter(s => o.byStage[s.key] && !s.fee).map(s => s.name);
+  toast(`تم استيراد ${stu.length} طالب` + (zero.length ? ' · لم يُحدَّد قسط لبعض المراحل، راجع الإعدادات' : ''));
+};
+ACT.impTpl = () => {
+  exportXLSX([{name: 'الطلاب', rows: [['الاسم', 'المرحلة', 'الشعبة', 'ولي الأمر', 'الهاتف', 'المقدم', 'التخفيض', 'سبب التخفيض'],
+    ['علي حسين محمد كاظم', 'الأول المتوسط', 'أ', 'حسين محمد', '07701234567', 300000, 0, ''],
+    ['أحمد صالح مهدي جاسم', 'الرابع الإعدادي', 'ب', 'صالح مهدي', '07801234567', 500000, 150000, 'أخ للطالب'],
+    ['حيدر كريم عبد الله ناصر', 'السادس الإعدادي', 'ج', 'كريم عبد الله', '07901234567', 0, 0, '']], widths: [30, 18, 10, 22, 16, 12, 12, 20]}], 'نموذج استيراد الطلاب');
+};
+
+/* =====================================================================
+   بيانات تجريبية · نسخ احتياطي · التهيئة
+   ===================================================================== */
+ACT.demo = async () => {
+  if (S.students.length && !confirm('ستُضاف بيانات تجريبية إلى بياناتك الحالية. المتابعة؟')) return;
+  const fees = {m1: 1500000, m2: 1600000, m3: 1700000, p4: 1900000, p5: 2000000, p6: 2200000};
+  if (S.cfg.stages.every(s => !s.fee)) S.cfg.stages.forEach(s => { s.fee = fees[s.key]; s.sub = 50000; });
+  const first = ['علي', 'محمد', 'حسين', 'أحمد', 'مصطفى', 'عباس', 'كرار', 'حيدر', 'زيد', 'يوسف', 'مرتضى', 'سجاد', 'باقر', 'جعفر', 'ياسر', 'عمار'];
+  const mid = ['كاظم', 'صالح', 'جاسم', 'هادي', 'مهدي', 'عبد الله', 'ناصر', 'كريم', 'رحيم', 'فاضل', 'حميد', 'عادل'];
+  const last = ['الموسوي', 'الساعدي', 'التميمي', 'الزبيدي', 'العبادي', 'الخزاعي', 'الشمري', 'البصري'];
+  const why = ['أخ للطالب', 'يتيم', 'طالب متفوق', 'ابن موظف في المدرسة'];
+  let seed = 7; const rnd = n => { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
+  let sid = nextId(S.students), pid = nextId(S.payments);
+  const stu = [], pays = [];
+  S.cfg.stages.forEach(st => {
+    const secs = st.sections.length ? st.sections : ['أ'];
+    for (let k = 0; k < 8; k++) {
+      const back = 1 + rnd(5), fd = addMonths(today().slice(0, 8) + '01', -back), reg = addMonths(fd, -1);
+      const disc = rnd(6) === 0 ? 100000 + rnd(3) * 50000 : 0;
+      const s = {id: sid++, name: `${first[rnd(first.length)]} ${mid[rnd(mid.length)]} ${first[rnd(first.length)]} ${last[rnd(last.length)]}`, stage: st.key, section: secs[k % secs.length],
+        guardian: `${mid[rnd(mid.length)]} ${last[rnd(last.length)]}`, phone: '07' + (7 + rnd(3)) + String(10000000 + rnd(89999999)), regDate: reg, baseFee: st.fee, discount: disc, discountReason: disc ? why[rnd(why.length)] : '',
+        subscription: st.sub, downPayment: 300000 + rnd(3) * 100000, installments: 8, firstDue: fd, createdAt: today(), remindedAt: ''};
+      stu.push(s);
+      pays.push({id: pid++, studentId: s.id, amount: s.downPayment, date: reg, note: 'المقدم', receipt: S.cfg.receiptNo++});
+      const c = calcStudent(Object.assign({}, s)); const per = c.sched.filter(e => e.label !== 'المقدم');
+      const mode = rnd(10); const due = per.filter(e => e.due <= today());
+      const nPay = mode < 4 ? due.length : mode < 7 ? Math.max(0, due.length - 1 - rnd(2)) : mode < 9 ? Math.min(per.length, due.length + 1) : Math.max(0, due.length - 2 - rnd(2));
+      per.slice(0, nPay).forEach(e => pays.push({id: pid++, studentId: s.id, amount: e.amount, date: e.due < today() ? e.due : today(), note: e.label, receipt: S.cfg.receiptNo++}));
+    }
+  });
+  await dbBulk('students', stu); await dbBulk('payments', pays); await saveCfg();
+  S.students.push(...stu); S.payments.push(...pays); reindex(); render(); toast('تمت إضافة بيانات تجريبية، يمكنك مسحها من الإعدادات');
+};
+ACT.wipe = async () => {
+  if (!confirm('سيتم حذف جميع الطلاب وجميع التسديدات نهائياً. هل أنت متأكد؟')) return;
+  if (!confirm('تأكيد أخير: لا يمكن التراجع عن الحذف، ويُنصح بأخذ نسخة احتياطية أولاً. حذف كل شيء؟')) return;
+  await dbClear('students'); await dbClear('payments'); S.students = []; S.payments = []; reindex(); render(); toast('تم مسح البيانات');
+};
+ACT.backup = () => {
+  const data = {app: 'nahj-fees', version: 1, exportedAt: new Date().toISOString(), cfg: S.cfg, students: S.students, payments: S.payments};
+  downloadBlob(new Blob([JSON.stringify(data)], {type: 'application/json'}), `nahj-fees-backup-${today()}.json`); toast('تم تنزيل النسخة الاحتياطية');
+};
+ACT.restore = () => { const f = $('#restoreFile'); if (f) { f.value = ''; f.click(); } };
+async function restoreBackup(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.app !== 'nahj-fees' || !Array.isArray(d.students) || !Array.isArray(d.payments)) return toast('هذا ليس ملف نسخة احتياطية صالحاً', true);
+    if (!confirm(`سيتم استبدال البيانات الحالية بالنسخة: ${d.students.length} طالب و${d.payments.length} تسديد. المتابعة؟`)) return;
+    await dbClear('students'); await dbClear('payments');
+    await dbBulk('students', d.students); await dbBulk('payments', d.payments);
+    if (d.cfg) await dbPut('settings', Object.assign(d.cfg, {key: 'cfg'}));
+    await loadAll(); render(); toast('تمت استعادة النسخة الاحتياطية');
+  } catch (e) { console.error(e); toast('تعذرت قراءة النسخة الاحتياطية', true); }
+}
+
+(async function init() {
+  await openDB();
+  await loadAll();
+  const v = location.hash.slice(1); if (VIEWS[v]) S.view = v;
+  render();
+  cloudBoot();
+  if (dbMode === 'mem') toast('تعذر استخدام التخزين الدائم في هذا المتصفح، البيانات مؤقتة', true);
+})();
+</script>
+</body>
+</html>
