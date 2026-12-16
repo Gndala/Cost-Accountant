@@ -1437,9 +1437,13 @@ function headerKey(c) {
   if (/سبب/.test(n)) return 'why';
   if (/هاتف|موبايل|جوال|واتس|تلفون|محمول|^رقم/.test(n)) return 'phone';
   if (/ولي/.test(n)) return 'guardian';
+  if (/عدد|اقساط/.test(n)) return 'inst';
+  if (/باقي|متبقي|المتبقي/.test(n)) return 'rem';
+  if (/مسدد|مدفوع|واصل/.test(n)) return 'paid';
   if (/تخفيض|خصم|تخفيظ/.test(n)) return 'disc';
   if (/مقدم/.test(n)) return 'down';
   if (/اشتراك/.test(n)) return 'sub';
+  if (/قسط|اساسي|رسوم|اجور/.test(n)) return 'fee';
   if (/مرحل|صف/.test(n)) return 'stage';
   if (/شعب/.test(n)) return 'section';
   if (/اسم|طالب/.test(n)) return 'name';
@@ -1484,10 +1488,12 @@ function parseSheets(sheets) {
       const name = g('name');
       if (!name || /^\d+$/.test(name) || /المجموع|الاجمالي|الإجمالي/.test(name) || headerKey(name) === 'name' && name.length < 14 && /^(اسم|الاسم|اسم الطالب)/.test(name)) continue;
       const stageCell = g('stage');
+      const nn = k => { if (map[k] === undefined) return null; const v = String(r[map[k]] ?? '').trim(); return v !== '' && /\d/.test(toLatin(v)) ? num(v) : null; };
       out.push({
         name, stage: (stageCell && detectStage(stageCell)) || sheetStage || null,
         section: g('section') ? cleanSection(g('section')) : (sectionFromText(stageCell) || sheetSec || ''),
-        guardian: g('guardian'), phone: g('phone'), down: num(g('down')), disc: num(g('disc')), why: g('why'), sub: map.sub === undefined ? null : num(g('sub')), sheet: sh.name
+        guardian: g('guardian'), phone: g('phone'), fee: nn('fee'), sub: nn('sub'), disc: nn('disc') || 0, why: g('why'), down: nn('down') || 0,
+        paid: nn('paid'), rem: nn('rem'), inst: nn('inst'), sheet: sh.name
       });
     }
   });
@@ -1512,14 +1518,17 @@ function parseCSV(text) {
 ACT.import = () => {
   IMP.parsed = [];
   openDlg('استيراد الطلاب من Excel', `
-    <div class="okbox" style="background:var(--tealL);color:var(--ink)">ارفع ملف Excel يحوي الأسماء لجميع الصفوف والشعب. يتعرف البرنامج على أعمدة: <b>الاسم، المرحلة، الشعبة، ولي الأمر، الهاتف، المقدم، التخفيض، سبب التخفيض</b>. العمود الوحيد المطلوب هو الاسم. يمكنك وضع كل مرحلة (أو كل شعبة) في ورقة منفصلة باسمها مثل «الأول المتوسط - أ».</div>
+    <div class="okbox" style="background:var(--tealL);color:var(--ink)">حمّل <b>قالب Excel</b> ثم املأه بأسماء الطلاب لجميع الصفوف والشعب وارفعه هنا. الأعمدة: <b>الاسم، المرحلة</b> (مطلوبان)، ثم اختيارياً: الشعبة، ولي الأمر، الهاتف، القسط الأساسي، الاشتراك، التخفيض، سبب التخفيض، المقدم، <b>المسدد أو الباقي</b>، عدد الأقساط. إذا تُرك القسط أو الاشتراك فارغاً يؤخذ من إعدادات المرحلة.</div>
+    <div class="acts" style="margin-bottom:14px"><button class="btn gold" data-act="impTpl">${ico('down')} تنزيل قالب Excel</button></div>
     <div class="fg">
       <div class="fld full"><label for="impFile">ملف Excel أو CSV</label><input type="file" id="impFile" accept=".xlsx,.xls,.xlsm,.csv" style="padding-top:8px"></div>
       <div class="fld"><label for="imp_stage">المرحلة الافتراضية (إن لم تُذكر في الملف)</label><select id="imp_stage"><option value="">بلا (تخطي الصفوف بلا مرحلة)</option>${stageOptions('')}</select></div>
       <div class="fld"><label for="imp_sec">الشعبة الافتراضية</label><input id="imp_sec" placeholder="مثال: أ"></div>
-      <div class="fld full"><label class="chk"><input type="checkbox" id="imp_recv" checked> اعتبر «المقدم» المذكور في الملف مستلماً (يُسجَّل تسديداً)</label></div>
+      <div class="fld"><label for="imp_inst">عدد الأقساط الشهرية (إن لم يُذكر)</label><input type="number" id="imp_inst" min="1" max="36" value="${S.cfg.defInst}"></div>
+      <div class="fld"><label for="imp_first">تاريخ أول قسط</label><input type="date" id="imp_first" value="${S.cfg.defFirstDue}"></div>
+      <div class="fld full"><label class="chk"><input type="checkbox" id="imp_recv" checked> إن لم يُذكر «المسدد» ولا «الباقي»، اعتبر «المقدم» مستلماً</label></div>
     </div><div id="impPrev" style="margin-top:14px"></div>`,
-    `<button class="btn pri" id="impGo" data-act="impConfirm" disabled>${ico('check')} استيراد الطلاب</button><button class="btn" data-act="impTpl">${ico('down')} تنزيل نموذج Excel</button><button class="btn" data-act="close">إلغاء</button>`);
+    `<button class="btn pri" id="impGo" data-act="impConfirm" disabled>${ico('check')} استيراد الطلاب</button><button class="btn" data-act="close">إلغاء</button>`);
 };
 async function importRead(file) {
   try {
@@ -1531,61 +1540,105 @@ async function importRead(file) {
     } else {
       if (!window.XLSX) return toast('مكتبة Excel غير متاحة (يلزم إنترنت لأول تحميل). احفظ الملف بصيغة CSV وأعد المحاولة.', true);
       const wb = XLSX.read(buf, {type: 'array'});
-      sheets = wb.SheetNames.map(n => ({name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: '', raw: false})}));
+      sheets = wb.SheetNames.filter(n => !/^(تعليمات|المراحل)$/.test(n.trim())).map(n => ({name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: '', raw: false})}));
     }
     IMP.parsed = parseSheets(sheets);
     if (!IMP.parsed.length) toast('لم أجد أسماء في الملف. تأكد من وجود عمود «الاسم».', true);
     impPreview();
   } catch (err) { console.error(err); toast('تعذرت قراءة الملف', true); }
 }
+/* حساب مالي لصف مستورد */
+function impCalc(r, st, recv) {
+  const base = r.fee !== null ? r.fee : st.fee, sub = r.sub !== null ? r.sub : st.sub;
+  const disc = Math.min(r.disc || 0, base), total = base - disc + sub, down = Math.min(r.down || 0, total);
+  let paid, warn = '';
+  if (r.rem !== null) {
+    paid = total - r.rem;
+    if (paid < 0) { warn = 'remBig'; paid = 0; }
+    else if (r.paid !== null && Math.abs(r.paid - paid) > 1) warn = 'conflict';
+  } else if (r.paid !== null) { paid = r.paid; if (paid > total) warn = 'over'; }
+  else paid = recv ? down : 0;
+  return {base, sub, disc, total, down, paid, remaining: Math.max(0, total - paid), warn, explicit: r.rem !== null || r.paid !== null};
+}
 function impResolve() {
-  const ds = $('#imp_stage').value, dsec = $('#imp_sec').value.trim();
+  const ds = $('#imp_stage').value, dsec = $('#imp_sec').value.trim(), recv = $('#imp_recv').checked;
   const have = new Set(S.students.map(s => normAr(s.name) + '|' + s.stage + '|' + normAr(s.section || '')));
-  const out = {ok: [], dup: 0, noStage: 0, byStage: {}};
+  const o = {ok: [], dup: 0, noStage: 0, byStage: {}, zeroFee: 0, warn: {remBig: 0, conflict: 0, over: 0}, tot: {total: 0, paid: 0, remaining: 0, disc: 0, sub: 0}};
   IMP.parsed.forEach(r => {
-    const stage = r.stage || ds; if (!stage) { out.noStage++; return; }
+    const stage = r.stage || ds; if (!stage) { o.noStage++; return; }
     const section = matchSection(stage, r.section || dsec), key = normAr(r.name) + '|' + stage + '|' + normAr(section);
-    if (have.has(key)) { out.dup++; return; }
-    have.add(key); out.ok.push(Object.assign({}, r, {stage, section})); out.byStage[stage] = (out.byStage[stage] || 0) + 1;
+    if (have.has(key)) { o.dup++; return; }
+    have.add(key);
+    const f = impCalc(r, stageOf(stage), recv);
+    if (f.base === 0) o.zeroFee++;
+    if (f.warn) o.warn[f.warn]++;
+    o.tot.total += f.total; o.tot.paid += f.paid; o.tot.remaining += f.remaining; o.tot.disc += f.disc; o.tot.sub += f.sub;
+    o.ok.push(Object.assign({}, r, {stage, section, f})); o.byStage[stage] = (o.byStage[stage] || 0) + 1;
   });
-  return out;
+  return o;
 }
 function impPreview() {
   const el = $('#impPrev'), go = $('#impGo'); if (!el) return;
   if (!IMP.parsed.length) { el.innerHTML = ''; go.disabled = true; return; }
   const o = impResolve();
   const chips = STAGE_DEFS.filter(s => o.byStage[s.key]).map(s => `<span class="badge b-act">${esc(stageName(s.key))}: ${o.byStage[s.key]}</span>`).join(' ');
-  const rows = o.ok.slice(0, 10).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(stageName(r.stage))}</td><td>${esc(r.section || '—')}</td><td>${esc(r.guardian)}</td><td>${esc(r.phone)}</td></tr>`).join('');
-  el.innerHTML = `<div class="sum"><span>صفوف مقروءة <b>${IMP.parsed.length}</b></span><span>ستُضاف <b>${o.ok.length}</b></span><span>مكررة (تُتخطى) <b>${o.dup}</b></span>${o.noStage ? `<span style="color:var(--bad)">بلا مرحلة (تُتخطى) <b>${o.noStage}</b></span>` : ''}</div>
-    ${o.noStage ? '<div class="warnbox">بعض الصفوف بلا مرحلة. اختر «المرحلة الافتراضية» أعلاه أو أضف عمود المرحلة في الملف.</div>' : ''}
+  const rows = o.ok.slice(0, 12).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(stageName(r.stage))} / ${esc(r.section || '—')}</td><td class="n">${M(r.f.base)}</td><td class="n">${M(r.f.sub)}</td><td class="n">${M(r.f.disc)}</td><td class="n">${M(r.f.total)}</td><td class="n">${M(r.f.paid)}</td><td class="n"><b>${M(r.f.remaining)}</b></td></tr>`).join('');
+  const warns = [];
+  if (o.noStage) warns.push(`${o.noStage} صف بلا مرحلة سيتم تخطيه. اختر «المرحلة الافتراضية» أو أضف عمود المرحلة.`);
+  if (o.zeroFee) warns.push(`${o.zeroFee} طالب قسطهم الأساسي صفر. حدّد قسط المرحلة من الإعدادات أو أضف عمود «القسط الأساسي».`);
+  if (o.warn.remBig) warns.push(`${o.warn.remBig} طالب «الباقي» عندهم أكبر من الإجمالي، فاعتُبر مسددهم صفراً.`);
+  if (o.warn.conflict) warns.push(`${o.warn.conflict} طالب لا يتفق «المسدد» مع «الباقي» عندهم، فاعتُمد «الباقي».`);
+  if (o.warn.over) warns.push(`${o.warn.over} طالب «المسدد» عندهم أكبر من الإجمالي.`);
+  el.innerHTML = `<div class="sum"><span>صفوف مقروءة <b>${IMP.parsed.length}</b></span><span>ستُضاف <b>${o.ok.length}</b></span><span>مكررة (تُتخطى) <b>${o.dup}</b></span></div>
+    ${o.ok.length ? `<div class="sum"><span>الإجمالي <b>${fmt(o.tot.total)}</b></span><span>الاشتراكات <b>${fmt(o.tot.sub)}</b></span><span>التخفيضات <b>${fmt(o.tot.disc)}</b></span><span>المسدد <b>${fmt(o.tot.paid)}</b></span><span>المتبقي <b>${fmt(o.tot.remaining)}</b></span></div>` : ''}
+    ${warns.length ? `<div class="warnbox">${warns.map(esc).join('<br>')}</div>` : ''}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${chips}</div>
-    ${o.ok.length ? `<div class="tw"><table class="tbl"><thead><tr><th>الاسم</th><th>المرحلة</th><th>الشعبة</th><th>ولي الأمر</th><th>الهاتف</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">معاينة أول ${Math.min(10, o.ok.length)} من ${o.ok.length}</p>` : ''}`;
+    ${o.ok.length ? `<div class="tw"><table class="tbl"><thead><tr><th>الاسم</th><th>المرحلة / الشعبة</th><th class="n">القسط</th><th class="n">الاشتراك</th><th class="n">التخفيض</th><th class="n">الإجمالي</th><th class="n">المسدد</th><th class="n">الباقي</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">معاينة أول ${Math.min(12, o.ok.length)} من ${o.ok.length}</p>` : ''}`;
   go.disabled = !o.ok.length; go.lastChild.textContent = ` استيراد ${o.ok.length} طالب`;
 }
-document.addEventListener('input', e => { if (['imp_stage', 'imp_sec'].includes(e.target.id)) impPreview(); });
+document.addEventListener('input', e => { if (['imp_stage', 'imp_sec', 'imp_inst', 'imp_first'].includes(e.target.id)) impPreview(); });
+document.addEventListener('change', e => { if (e.target.id === 'imp_recv') impPreview(); });
 ACT.impConfirm = async () => {
   const o = impResolve(); if (!o.ok.length) return;
-  const recv = $('#imp_recv').checked, stu = [], pays = [];
+  const defInst = Math.max(1, Math.round(num($('#imp_inst').value) || S.cfg.defInst)), first = $('#imp_first').value || S.cfg.defFirstDue;
+  const stu = [], pays = [];
   let sid = nextId(S.students), pid = nextId(S.payments);
   o.ok.forEach(r => {
-    const st = stageOf(r.stage);
-    const s = {id: sid++, name: r.name, stage: r.stage, section: r.section, guardian: r.guardian, phone: r.phone, regDate: today(), baseFee: st.fee,
-      discount: Math.min(r.disc, st.fee), discountReason: r.disc > 0 ? (r.why || 'غير مذكور') : '', subscription: r.sub === null ? st.sub : r.sub, downPayment: r.down,
-      installments: S.cfg.defInst, firstDue: S.cfg.defFirstDue, createdAt: today(), remindedAt: ''};
+    const st = stageOf(r.stage), f = r.f;
+    const s = {id: sid++, name: r.name, stage: r.stage, section: r.section, guardian: r.guardian, phone: r.phone, regDate: today(), baseFee: f.base,
+      discount: f.disc, discountReason: f.disc > 0 ? (r.why || 'غير مذكور') : '', subscription: f.sub, downPayment: f.down,
+      installments: r.inst ? Math.max(1, Math.round(r.inst)) : defInst, firstDue: first, createdAt: today(), remindedAt: ''};
     stu.push(s);
-    if (recv && r.down > 0) pays.push({id: pid++, studentId: s.id, amount: r.down, date: today(), note: 'المقدم', receipt: S.cfg.receiptNo++});
+    if (f.paid > 0) {
+      const dp = Math.min(f.down, f.paid), rest = f.paid - dp;
+      if (dp > 0) pays.push({id: pid++, studentId: s.id, amount: dp, date: today(), note: 'المقدم', receipt: ''});
+      if (rest > 0) pays.push({id: pid++, studentId: s.id, amount: rest, date: today(), note: f.explicit ? 'مسدد سابقاً (مستورد)' : 'مسدد', receipt: ''});
+    }
     if (r.section && !st.sections.includes(r.section)) st.sections.push(r.section);
   });
   await dbBulk('students', stu); if (pays.length) await dbBulk('payments', pays); await saveCfg();
   S.students.push(...stu); S.payments.push(...pays); reindex(); closeDlg(); render();
-  const zero = S.cfg.stages.filter(s => o.byStage[s.key] && !s.fee).map(s => s.name);
-  toast(`تم استيراد ${stu.length} طالب` + (zero.length ? ' · لم يُحدَّد قسط لبعض المراحل، راجع الإعدادات' : ''));
+  toast(`تم استيراد ${stu.length} طالب` + (o.zeroFee ? ' · بعضهم بلا قسط أساسي، راجع الإعدادات' : ''));
 };
 ACT.impTpl = () => {
-  exportXLSX([{name: 'الطلاب', rows: [['الاسم', 'المرحلة', 'الشعبة', 'ولي الأمر', 'الهاتف', 'المقدم', 'التخفيض', 'سبب التخفيض'],
-    ['علي حسين محمد كاظم', 'الأول المتوسط', 'أ', 'حسين محمد', '07701234567', 300000, 0, ''],
-    ['أحمد صالح مهدي جاسم', 'الرابع الإعدادي', 'ب', 'صالح مهدي', '07801234567', 500000, 150000, 'أخ للطالب'],
-    ['حيدر كريم عبد الله ناصر', 'السادس الإعدادي', 'ج', 'كريم عبد الله', '07901234567', 0, 0, '']], widths: [30, 18, 10, 22, 16, 12, 12, 20]}], 'نموذج استيراد الطلاب');
+  const h = ['الاسم', 'المرحلة', 'الشعبة', 'ولي الأمر', 'الهاتف', 'القسط الأساسي', 'الاشتراك', 'التخفيض', 'سبب التخفيض', 'المقدم', 'المسدد', 'الباقي', 'عدد الأقساط'];
+  const st = S.cfg.stages, ex = [
+    ['علي حسين محمد كاظم', st[0].name, 'أ', 'حسين محمد', '07701234567', '', '', 0, '', 300000, '', '', ''],
+    ['أحمد صالح مهدي جاسم', st[3].name, 'ب', 'صالح مهدي', '07801234567', '', '', 150000, 'أخ للطالب', 500000, '', 900000, 8],
+    ['حيدر كريم عبد الله ناصر', st[5].name, 'ج', 'كريم عبد الله', '07901234567', 2200000, 50000, 0, '', 0, 1000000, '', '']];
+  const help = [['طريقة تعبئة القالب'], [],
+    ['1. الورقة «الطلاب»: اكتب كل طالب في صف. احذف الصفوف الثلاثة الأمثلة قبل الرفع.'],
+    ['2. العمودان المطلوبان: الاسم والمرحلة. اكتب المرحلة مثل: الأول المتوسط، الثاني المتوسط، الثالث المتوسط، الرابع الإعدادي، الخامس الإعدادي، السادس الإعدادي.'],
+    ['3. القسط الأساسي والاشتراك: اتركهما فارغين ليؤخذا من إعدادات المرحلة في التطبيق، أو اكتب رقماً ليحل محلها لهذا الطالب.'],
+    ['4. التخفيض: مبلغ يُخصم من القسط الأساسي، واكتب سببه في عمود «سبب التخفيض».'],
+    ['5. الإجمالي = القسط الأساسي − التخفيض + الاشتراك.'],
+    ['6. المقدم: المبلغ المطلوب كمقدم عند التسجيل.'],
+    ['7. المسدد أو الباقي: اكتب أحدهما فقط. المسدد = ما دفعه الطالب حتى الآن. الباقي = ما بقي عليه. إن كتبت الاثنين يُعتمد الباقي.'],
+    ['8. إن تُركا فارغين يُعتبر المقدم مستلماً (حسب الخيار في نافذة الاستيراد).'],
+    ['9. الشعبة: يمكن كتابتها في عمود، أو وضع كل شعبة في ورقة باسمها مثل «الأول المتوسط - أ».'],
+    ['10. الطلاب المكررون (نفس الاسم والمرحلة والشعبة) يُتخطون عند الاستيراد.']];
+  const stRows = [['المرحلة', 'القسط الأساسي الحالي', 'الاشتراك الحالي', 'الشعب'], ...st.map(s => [s.name, s.fee, s.sub, s.sections.join('، ')])];
+  exportXLSX([{name: 'الطلاب', rows: [h, ...ex], widths: [30, 18, 9, 22, 15, 16, 12, 12, 20, 12, 12, 12, 13]}, {name: 'تعليمات', rows: help, widths: [120]}, {name: 'المراحل', rows: stRows, widths: [20, 20, 16, 20]}], 'قالب استيراد الطلاب');
 };
 
 /* =====================================================================
